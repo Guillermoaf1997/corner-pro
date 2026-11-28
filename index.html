@@ -427,7 +427,7 @@ var Store={
 /* ====== Estado ====== */
 var DEFCFG={guard:'orto',maxLen:5,ritmo:3,voice:true,vrate:1.05,def:'aveces',feet:'vez',mix:'mezcla',warn10:true,bell:true,own:true,fightDate:'',targetKg:null,weekGoal:4,name:''};
 var S={state:null,workouts:[],ui:{tab:'hoy',planTab:'prog',progTab:'resumen'}};
-function newState(){return {v:1,cfg:clone(DEFCFG),adj:{rate:DEFCFG.ritmo-5},feelHist:[],xp:0,plan:null,evo:{},reto:null,retosDone:[],combos:[],weights:[],updatedAt:0};}
+function newState(){return {v:1,cfg:clone(DEFCFG),adj:{rate:DEFCFG.ritmo-5},feelHist:[],xp:0,plan:null,evo:{},reto:null,retosDone:[],combos:[],weights:[],presets:[],mySessions:[],libre:null,updatedAt:0};}
 function sanitize(st){var d=newState();for(var k in d)if(st[k]===undefined)st[k]=d[k];for(var c in DEFCFG)if(st.cfg[c]===undefined)st.cfg[c]=DEFCFG[c];return st;}
 function saveState(){S.state.updatedAt=Date.now();Store.save('state',S.state);}
 function cfg(){return S.state.cfg;}
@@ -504,8 +504,8 @@ function takeWake(){try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request(
 function dropWake(){try{if(wake)wake.release();}catch(e){}wake=null;}
 
 /* ====== Sesiones: bloques → segmentos ====== */
-var KIND={comba:'Comba',sombra:'Sombra',saco:'Saco',pera:'Pera',hombros:'Hombros',tarea:'Ejercicio',test:'Test'};
-function effRate(b){if(b.mode==='libre'||b.mode==='lista'||!b.rate&&b.k==='comba')return 0;var base=b.rate||10;if(b.easy)return base;return Math.max(4,Math.min(26,base+(S.state.adj.rate||0)));}
+var KIND={comba:'Comba',sombra:'Sombra',saco:'Saco',pera:'Pera',hombros:'Hombros',tarea:'Ejercicios',test:'Test',intervalo:'Intervalos',otro:'Otro'};
+function effRate(b){if(b.mode==='libre'||b.mode==='lista'||!b.rate&&b.k==='comba')return 0;var base=b.rate||10;if(b.easy||b.fixed)return base;return Math.max(4,Math.min(26,base+(S.state.adj.rate||0)));}
 function blockName(b){if(b.name)return b.name;var n=KIND[b.k]||b.k;if(b.k==='sombra'&&b.M)n='Sombra con mancuernas';return n;}
 function blockLine(b){
   if(b.k==='tarea')return (b.n>1?b.n+' × ':'')+b.text;
@@ -573,12 +573,12 @@ function weekDays(){var now=new Date(),dow=(now.getDay()+6)%7,mon=new Date(now.g
 var ICON={
  hoy:'<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 3-1 5-1 7H7c0-2-1-4-1-7z"/><path d="M7 15h10v3a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M10 4V2M14 4V2"/></svg>',
  planes:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 10h16M8 14h3M8 17h6"/></svg>',
- combos:'<svg viewBox="0 0 24 24"><path d="M4 7h4l3 10h3l3-10h3"/><circle cx="4" cy="7" r="1"/><circle cx="20" cy="7" r="1"/></svg>',
+ libre:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4M19 6l1.5-1.5"/></svg>',
  progreso:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
  perfil:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>'};
-var TABS=[['hoy','Hoy'],['planes','Planes'],['combos','Combos'],['progreso','Progreso'],['perfil','Perfil']];
+var TABS=[['hoy','Hoy'],['planes','Planes'],['libre','Libre'],['progreso','Progreso'],['perfil','Perfil']];
 function renderTabs(){var tb=document.querySelector('.tabbar');tb.hidden=false;tb.innerHTML=TABS.map(function(t){return '<button class="tab" data-tab="'+t[0]+'"'+(S.ui.tab===t[0]?' aria-current="page"':'')+'>'+ICON[t[0]]+'<span>'+t[1]+'</span></button>';}).join('');}
-function route(){renderTabs();var v={hoy:viewHoy,planes:viewPlanes,combos:viewCombos,progreso:viewProgreso,perfil:viewPerfil}[S.ui.tab]||viewHoy;$('main').innerHTML=v();$('main').scrollTop=0;syncBadge();}
+function route(){renderTabs();var v={hoy:viewHoy,planes:viewPlanes,libre:viewLibre,progreso:viewProgreso,perfil:viewPerfil}[S.ui.tab]||viewHoy;$('main').innerHTML=v();$('main').scrollTop=0;syncBadge();}
 function syncBadge(){var el=$('sync');if(!el)return;el.textContent=Store.provider==='firebase'?(Store.cloudOk?'En la nube':'Sin conexión'):Store.provider==='claude'?'En tu cuenta':'Solo en este móvil';}
 Store.onStatus=syncBadge;
 
@@ -605,7 +605,7 @@ function viewHoy(){
   h+=sessCard(miSesion(),'start-mi',!ps);
   var rs=retoSession();if(rs)h+=sessCard(rs,'start-reto',false);
   h+='<section class="card"><h3>Otras opciones</h3><div class="list">'+
-   '<button class="item" data-act="libre"><div class="grow"><div class="t">Asaltos libres</div><div class="d">Elige asaltos, tiempo y si quieres combos</div></div></button>'+
+   '<button class="item" data-tab="libre"><div class="grow"><div class="t">Entrenamiento libre</div><div class="d">Cronómetro de asaltos, intervalos, temporizador y tus sesiones</div></div></button>'+
    '<button class="item" data-tab="planes" data-pt="evo"><div class="grow"><div class="t">Rutinas EVO</div><div class="d">Se adaptan solas a tu nivel</div></div></button>'+
    (ps?'':'<button class="item" data-tab="planes" data-pt="prog"><div class="grow"><div class="t">Elegir un programa</div><div class="d">Recomendado: Preparación para competir</div></div></button>')+'</div></section>';
   h+=levelCard();
@@ -636,9 +636,9 @@ function viewPlanes(){
   return h;
 }
 function retoDesc(R){var b=R.d(1);return b.map(function(x){return x.k==='tarea'?(x.n>1?x.n+'×':'')+x.text:blockName(x)+' '+(x.n>1?x.n+'×':'')+dur(x.w);}).join(' · ');}
-function viewCombos(){
+function combosBody(){
   var c=cfg(),own=S.state.combos||[];
-  var h='<header class="top"><h1>Combos</h1><p class="sub">La app mezcla tus combos con los suyos y los aleatorios.</p></header>';
+  var h='<p class="small muted">La app mezcla tus combos con los suyos y los aleatorios.</p>';
   h+='<section class="card"><div class="row"><h3 class="grow">Mis combos</h3><button class="btn sm primary" data-act="combo-new">Añadir</button></div>';
   h+=own.length?'<div class="list">'+own.map(function(x,i){return '<div class="item"><div class="grow"><div class="t num">'+esc(x)+'</div><div class="d">'+esc(comboNames(x))+'</div></div><button class="btn sm" data-act="combo-say" data-c="'+esc(x)+'" aria-label="Escuchar">▶</button><button class="btn sm danger" data-act="combo-del" data-i="'+i+'" aria-label="Borrar">✕</button></div>';}).join('')+'</div>':'<p class="small muted">Añade los combos que trabajas en el gimnasio y la app te los cantará.</p>';
   h+='<label class="row small"><input type="checkbox" data-cfg="own"'+(c.own?' checked':'')+'> Usar mis combos en las sesiones</label></section>';
@@ -741,15 +741,105 @@ function openReto(id){var R=retoById(id),r=S.state.reto,on=r&&r.id===id;
   if(R.fin)h+='<section class="card"><div class="kick">Día 21 · Prueba final</div>'+blocksList(R.fin)+'</section>';
   h+=on?'<p class="small muted">Vas por el día '+(r.day||1)+' de 21.</p><button class="btn danger" data-act="reto-stop">Abandonar el reto</button>':'<button class="btn primary big" data-act="reto-start" data-id="'+id+'">'+(r?'Cambiar a este reto':'Empezar reto')+'</button>';
   sheet(h);}
-var LIBRE={n:6,w:180,r:60,k:'saco',voice:true};
-function openLibre(){var L=LIBRE;
-  sheet('<div class="row"><h2 class="grow">Asaltos libres</h2><button class="btn sm ghost" data-act="close" aria-label="Cerrar">✕</button></div>'+
-   '<div class="field"><span class="label">Material</span><div class="chips">'+['saco','sombra','pera','comba'].map(function(k){return '<button class="chip" data-lk="'+k+'" aria-pressed="'+(L.k===k)+'">'+KIND[k]+'</button>';}).join('')+'</div></div>'+
-   '<div class="field"><span class="label">Asaltos: <b id="ln">'+L.n+'</b></span><input type="range" min="1" max="15" value="'+L.n+'" data-lr="n"></div>'+
-   '<div class="field"><span class="label">Duración del asalto</span><div class="chips">'+[60,120,180].map(function(s){return '<button class="chip" data-lw="'+s+'" aria-pressed="'+(L.w===s)+'">'+dur(s)+'</button>';}).join('')+'</div></div>'+
-   '<div class="field"><span class="label">Descanso</span><div class="chips">'+[30,45,60].map(function(s){return '<button class="chip" data-lrst="'+s+'" aria-pressed="'+(L.r===s)+'">'+dur(s)+'</button>';}).join('')+'</div></div>'+
-   '<label class="row"><input type="checkbox" id="lvoice"'+(L.voice?' checked':'')+'> Cantar combos</label>'+
-   '<button class="btn primary big" data-act="start-libre">Empezar</button>');}
+/* ====== Libre: cronómetro de asaltos, intervalos, temporizador, cronómetro y sesiones propias ====== */
+var RT_PRESETS=[
+ {id:'amateur',name:'Combate amateur',k:'saco',n:3,w:180,r:60,combos:true,rate:14},
+ {id:'sparring',name:'Sparring',k:'sombra',n:6,w:180,r:60,combos:true,rate:12},
+ {id:'saco9',name:'Saco 9 asaltos',k:'saco',n:9,w:180,r:60,combos:true,rate:12},
+ {id:'pro',name:'Profesional 12',k:'saco',n:12,w:180,r:60,combos:false,rate:12},
+ {id:'rapido',name:'Rápido 2\'',k:'saco',n:6,w:120,r:30,combos:true,rate:14}];
+var IV_PRESETS=[{id:'tabata',name:'Tabata 20/10',n:8,w:20,r:10},{id:'3030',name:'30/30',n:10,w:30,r:30},{id:'4020',name:'40/20',n:8,w:40,r:20},{id:'11',name:'1\'/1\'',n:10,w:60,r:60}];
+var DEF_LIBRE={rt:{pid:'saco9',name:'Saco 9 asaltos',k:'saco',n:9,w:180,r:60,combos:true,rate:12,M:false},iv:{pid:'tabata',name:'Tabata 20/10',n:8,w:20,r:10,k:'saco'},tm:{min:10,k:'comba'}};
+function LB(){if(!S.state.libre)S.state.libre=clone(DEF_LIBRE);return S.state.libre;}
+function setLbl(id,t){var e=$(id);if(e)e.textContent=t;}
+function rtLine(R){return R.n+'×'+dur(R.w)+'/'+dur(R.r)+' · '+KIND[R.k]+(R.M?' con mancuernas':'')+' · '+(R.combos&&R.k!=='comba'?R.rate+' combos/min':'sin combos');}
+function rtBlocks(R){return [blk(R.k,R.n,R.w,R.r,R.combos&&R.k!=='comba'?{rate:R.rate,fixed:true,M:R.M}:{mode:'libre',M:R.M})];}
+function ivBlocks(I){return [blk('intervalo',I.n,I.w,I.r,{mode:'libre',name:'Intervalos · '+KIND[I.k]})];}
+function tmBlocks(M){return [blk(M.k,1,M.min*60,0,{mode:'libre',name:'Temporizador · '+KIND[M.k]+' '+M.min+"'"})];}
+function chipsOf(attr,cur,opts){return '<div class="chips">'+opts.map(function(o){return '<button class="chip" '+attr+'="'+o[0]+'" aria-pressed="'+(String(cur)===String(o[0]))+'">'+esc(o[1])+'</button>';}).join('')+'</div>';}
+function viewLibre(){
+  var t=S.ui.libTab||'tiempo',L=LB(),h='<header class="top"><h1>Libre</h1><p class="sub">Entrena a tu aire: tú pones las reglas.</p></header>';
+  h+='<div class="seg">'+[['tiempo','Cronos'],['sesiones','Sesiones'],['combos','Combos']].map(function(x){return '<button data-lt="'+x[0]+'" aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
+  if(t==='combos')return h+combosBody();
+  if(t==='sesiones'){
+    var ms=S.state.mySessions||[];
+    h+='<button class="btn primary" data-act="b-new">Crear sesión</button>';
+    h+=ms.length?ms.map(function(s){return '<section class="card"><div class="row"><h3 class="grow">'+esc(s.name)+'</h3><span class="badge">'+estMin(s.blocks)+' min</span></div>'+blocksList(s.blocks)+'<div class="row"><button class="btn grow" data-act="b-edit" data-id="'+s.id+'">Editar</button><button class="btn primary grow" data-act="ms-start" data-id="'+s.id+'">Empezar</button></div></section>';}).join(''):'<div class="empty">Monta tu propia sesión bloque a bloque: comba, sombra, saco, pera, hombros o ejercicios.</div>';
+    return h;
+  }
+  var R=L.rt,I=L.iv,M=L.tm,pres=RT_PRESETS.concat(S.state.presets||[]);
+  h+='<section class="card hero"><div class="kick">Cronómetro de asaltos</div><h2>'+esc(R.name||'Personalizado')+'</h2><p class="small muted">'+esc(rtLine(R))+' · '+estMin(rtBlocks(R))+' min</p>'+
+    chipsOf('data-rtp',R.pid,pres.map(function(p){return [p.id,p.name];}))+
+    '<div class="row"><button class="btn grow" data-act="rt-edit">Ajustar</button><button class="btn primary grow" data-act="rt-start">Empezar</button></div></section>';
+  h+='<section class="card"><div class="kick">Intervalos</div><h2>'+esc(I.name||'Personalizado')+'</h2><p class="small muted">'+I.n+' rondas · '+dur(I.w)+' a tope / '+dur(I.r)+' descanso · '+KIND[I.k]+'</p>'+
+    chipsOf('data-ivp',I.pid,IV_PRESETS.map(function(p){return [p.id,p.name];}))+
+    '<div class="row"><button class="btn grow" data-act="iv-edit">Ajustar</button><button class="btn primary grow" data-act="iv-start">Empezar</button></div></section>';
+  h+='<section class="card"><div class="kick">Temporizador</div><h2 id="tm-min">'+M.min+' minutos</h2><input type="range" min="1" max="60" value="'+M.min+'" data-tmr="min" aria-label="Minutos">'+
+    chipsOf('data-tmk',M.k,[['comba','Comba'],['sombra','Sombra'],['saco','Saco'],['pera','Pera']])+'<button class="btn primary" data-act="tm-start">Empezar</button></section>';
+  h+='<section class="card"><div class="kick">Cronómetro</div><p class="small muted">Cuenta hacia arriba, con vueltas. Para la comba seguida o lo que quieras medir.</p><button class="btn primary" data-act="sw-start">Empezar</button></section>';
+  return h;
+}
+function openRt(){var R=LB().rt,my=S.state.presets||[];
+  sheet('<div class="row"><h2 class="grow">Cronómetro de asaltos</h2><button class="btn sm ghost" data-act="close" aria-label="Cerrar">✕</button></div>'+
+   '<div class="field"><span class="label">Material</span>'+chipsOf('data-rk',R.k,[['saco','Saco'],['sombra','Sombra'],['pera','Pera'],['comba','Comba']])+'</div>'+
+   (R.k==='sombra'?'<label class="row"><input type="checkbox" id="rt-M"'+(R.M?' checked':'')+'> Con mancuernas</label>':'')+
+   '<div class="field"><span class="label">Asaltos: <b id="rt-n">'+R.n+'</b></span><input type="range" min="1" max="15" value="'+R.n+'" data-rr="n"></div>'+
+   '<div class="field"><span class="label">Duración del asalto</span>'+chipsOf('data-rw',R.w,[30,60,90,120,180,240,300].map(function(s){return [s,dur(s)];}))+'</div>'+
+   '<div class="field"><span class="label">Descanso</span>'+chipsOf('data-rrs',R.r,[15,30,45,60,90,120].map(function(s){return [s,dur(s)];}))+'</div>'+
+   (R.k!=='comba'?'<label class="row"><input type="checkbox" id="rt-combos"'+(R.combos?' checked':'')+'> Cantar combos</label><div class="field"><span class="label">Ritmo: <b id="rt-rate">'+R.rate+'</b> combos/min</span><input type="range" min="4" max="24" value="'+R.rate+'" data-rr="rate"></div>':'')+
+   '<p class="small muted">'+estMin(rtBlocks(R))+' min en total. La campana, el aviso de 10 s y la voz siguen tus ajustes de Perfil.</p>'+
+   '<button class="btn primary big" data-act="rt-start">Empezar</button>'+
+   '<section class="card"><h3>Guardar como preajuste</h3><div class="row"><input class="input grow" id="rt-name" maxlength="24" placeholder="Nombre, p. ej. Sparring martes"><button class="btn" data-act="rt-save">Guardar</button></div>'+
+   (my.length?'<div class="list">'+my.map(function(p){return '<div class="row small"><span class="grow">'+esc(p.name)+' · '+esc(rtLine(p))+'</span><button class="btn sm ghost" data-pdel="'+p.id+'" aria-label="Borrar preajuste">✕</button></div>';}).join('')+'</div>':'')+'</section>');}
+function openIv(){var I=LB().iv;
+  sheet('<div class="row"><h2 class="grow">Intervalos</h2><button class="btn sm ghost" data-act="close" aria-label="Cerrar">✕</button></div>'+
+   '<div class="field"><span class="label">Material</span>'+chipsOf('data-ik',I.k,[['saco','Saco'],['sombra','Sombra'],['comba','Comba'],['tarea','Ejercicios']])+'</div>'+
+   '<div class="field"><span class="label">Trabajo: <b id="iv-w">'+dur(I.w)+'</b></span><input type="range" min="5" max="180" step="5" value="'+I.w+'" data-ir="w"></div>'+
+   '<div class="field"><span class="label">Descanso: <b id="iv-r">'+dur(I.r)+'</b></span><input type="range" min="5" max="180" step="5" value="'+I.r+'" data-ir="r"></div>'+
+   '<div class="field"><span class="label">Rondas: <b id="iv-n">'+I.n+'</b></span><input type="range" min="1" max="30" value="'+I.n+'" data-ir="n"></div>'+
+   '<button class="btn primary big" data-act="iv-start">Empezar</button>');}
+/* Cronómetro con vueltas */
+var SW=null;
+function fmtMs(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+pad(m):m)+':'+pad(s%60)+'.'+Math.floor(ms%1000/100);}
+function swNow(){return SW.acc+(SW.run?Date.now()-SW.t0:0);}
+function swStart(){unlockAudio();takeWake();bell(1);SW={t0:Date.now(),acc:0,run:true,laps:[],startedAt:Date.now()};SW.timer=setInterval(function(){var e=$('sw-clock');if(e)e.textContent=fmtMs(swNow());},100);closeSheet();$('player').hidden=false;swRender();}
+function swRender(){var pl=$('player');pl.className='';var laps=SW.laps,prev=0;
+  var rows=laps.map(function(l,i){var sp=l-(i?laps[i-1]:0);return '<div class="row small"><span class="grow">Vuelta '+(i+1)+'</span><span class="num muted">'+fmtMs(sp)+'</span><b class="num" style="min-width:90px;text-align:right">'+fmtMs(l)+'</b></div>';}).reverse().slice(0,6).join('');
+  pl.innerHTML='<div class="pl-top"><span class="what">Cronómetro</span><span class="rnd">'+(laps.length?laps.length+' vueltas':'')+'</span></div><div class="pl-phase">'+(SW.run?'En marcha':'En pausa')+'</div>'+
+   '<div class="pl-clock num" id="sw-clock" style="font-size:min(22vw,6.5rem)">'+fmtMs(swNow())+'</div><div class="list">'+rows+'</div>'+
+   '<div class="pl-btns" style="margin-top:auto"><button class="btn primary" data-sw="pause">'+(SW.run?'Pausa':'Seguir')+'</button><button class="btn" data-sw="lap"'+(SW.run?'':' disabled')+'>Vuelta</button><button class="btn danger wide" data-sw="end" style="min-height:56px">Terminar</button></div>';}
+function swAction(a){if(!SW)return;
+  if(a==='pause'){if(SW.run){SW.acc+=Date.now()-SW.t0;SW.run=false;}else{SW.t0=Date.now();SW.run=true;}swRender();}
+  else if(a==='lap'){SW.laps.push(swNow());beep(880,.12);swRender();}
+  else if(a==='end'){var ms=swNow();clearInterval(SW.timer);SW.run=false;SW.total=ms;dropWake();bell(3);$('player').hidden=true;SW.k=SW.k||'comba';swSheet();}}
+function swSheet(){sheet('<div class="kick">Cronómetro</div><h2 class="num">'+fmtMs(SW.total)+'</h2>'+(SW.laps.length?'<p class="small muted">'+SW.laps.length+' vueltas</p>':'')+
+  '<div class="field"><span class="label">¿Qué has hecho?</span>'+chipsOf('data-swk',SW.k,[['comba','Comba'],['sombra','Sombra'],['saco','Saco'],['pera','Pera'],['otro','Otro']])+'</div>'+
+  '<button class="btn primary big" data-act="sw-save">Guardar en el historial</button><button class="btn ghost" data-act="sw-discard">No guardar</button>');}
+/* Mis sesiones: constructor de bloques */
+var BLD=null;
+function openBuilder(id){var ex=id?(S.state.mySessions||[]).filter(function(x){return x.id===id;})[0]:null;
+  BLD={id:ex?ex.id:null,name:ex?ex.name:'',blocks:ex?clone(ex.blocks):[],add:{k:'saco',n:3,w:180,r:60,rate:12,min:10,text:'',M:false}};renderBuilder();}
+function renderBuilder(){var A=BLD.add,h='<div class="row"><h2 class="grow">'+(BLD.id?'Editar sesión':'Nueva sesión')+'</h2><button class="btn sm ghost" data-act="close" aria-label="Cerrar">✕</button></div>';
+  h+='<div class="field"><label class="label" for="b-name">Nombre</label><input class="input" id="b-name" maxlength="30" value="'+esc(BLD.name)+'" placeholder="p. ej. Saco y pera del sábado"></div>';
+  h+='<section class="card"><div class="row"><h3 class="grow">Bloques</h3>'+(BLD.blocks.length?'<span class="badge">'+estMin(BLD.blocks)+' min</span>':'')+'</div>'+(BLD.blocks.length?'<div class="list">'+BLD.blocks.map(function(b,i){return '<div class="row small"><b style="color:var(--accent);min-width:70px;font-family:var(--font-label)">'+esc(blockTag(b))+'</b><span class="grow">'+esc(blockName(b))+' · '+esc(blockLine(b))+'</span>'+(i?'<button class="btn sm ghost" data-bup="'+i+'" aria-label="Subir">↑</button>':'')+'<button class="btn sm ghost" data-bdel="'+i+'" aria-label="Quitar">✕</button></div>';}).join('')+'</div>':'<p class="small muted">Aún no hay bloques. Añade el primero abajo.</p>')+'</section>';
+  h+='<section class="card"><h3>Añadir bloque</h3>'+chipsOf('data-bk',A.k,[['comba','Comba'],['sombra','Sombra'],['saco','Saco'],['pera','Pera'],['hombros','Hombros'],['tarea','Ejercicio']]);
+  if(A.k==='comba')h+='<div class="field"><span class="label">Minutos: <b id="ba-min">'+A.min+'</b></span><input type="range" min="1" max="30" value="'+A.min+'" data-ba="min"></div>';
+  else if(A.k==='hombros')h+='<p class="small muted">4 asaltos de 45 s con mancuernas: golpes rectos, elevaciones frontales, guardia alta y ganchos cortos.</p>';
+  else if(A.k==='tarea')h+='<div class="field"><label class="label" for="b-text">Ejercicio</label><input class="input" id="b-text" maxlength="40" value="'+esc(A.text)+'" placeholder="p. ej. 10 burpees"></div><div class="field"><span class="label">Series: <b id="ba-n">'+A.n+'</b></span><input type="range" min="1" max="20" value="'+A.n+'" data-ba="n"></div>';
+  else{h+='<div class="field"><span class="label">Asaltos: <b id="ba-n">'+A.n+'</b></span><input type="range" min="1" max="15" value="'+A.n+'" data-ba="n"></div>'+
+    '<div class="field"><span class="label">Duración</span>'+chipsOf('data-baw',A.w,[60,120,180,240].map(function(s){return [s,dur(s)];}))+'</div>'+
+    '<div class="field"><span class="label">Descanso</span>'+chipsOf('data-bar',A.r,[30,45,60,90].map(function(s){return [s,dur(s)];}))+'</div>'+
+    '<div class="field"><span class="label">Combos por minuto: <b id="ba-rate">'+(A.rate||'sin combos')+'</b></span><input type="range" min="0" max="20" value="'+A.rate+'" data-ba="rate"></div>'+
+    (A.k==='sombra'?'<label class="row"><input type="checkbox" id="b-M"'+(A.M?' checked':'')+'> Con mancuernas</label>':'');}
+  h+='<button class="btn" data-act="b-add">Añadir bloque</button></section>';
+  h+='<button class="btn primary big" data-act="b-save"'+(BLD.blocks.length?'':' disabled')+'>Guardar sesión</button>'+(BLD.id?'<button class="btn danger" data-act="b-del">Borrar sesión</button>':'');
+  sheet(h);}
+function bldBlock(A){
+  if(A.k==='comba')return C(A.min,{name:'Comba'});
+  if(A.k==='hombros')return clone(FIN);
+  if(A.k==='tarea')return T(A.text||'Ejercicio',A.n);
+  return blk(A.k,A.n,A.w,A.r,A.rate?{rate:A.rate,fixed:true,M:A.k==='sombra'&&A.M}:{mode:'libre',M:A.k==='sombra'&&A.M});
+}
 function openWorkout(id){var w=S.workouts.filter(function(x){return x.id===id;})[0];if(!w)return;
   sheet('<div class="row"><h2 class="grow">'+esc(w.title)+'</h2><button class="btn sm ghost" data-act="close" aria-label="Cerrar">✕</button></div><p class="small muted">'+esc(fdate(w.startedAt))+'</p><div class="stats"><div class="stat"><b>'+w.rounds+'</b><span>Asaltos</span></div><div class="stat"><b>'+w.mins+'</b><span>Minutos</span></div><div class="stat"><b style="font-size:1.2rem">'+esc(FEEL[w.feel]||'—')+'</b><span>Sensación</span></div></div>'+
    (w.test!=null?'<p>Test: <b>'+w.test+'</b> golpes en 30"</p>':'')+(w.note?'<section class="card"><p>'+esc(w.note)+'</p></section>':'')+(w.blocks?blocksList(w.blocks):'')+
@@ -774,12 +864,13 @@ function segElapsed(){return ((P.paused?P.pausedAt:Date.now())-P.segStart)/1000;
 function enterSeg(){var g=curSeg();P.segStart=Date.now();P.warned=false;P.cue=null;P.burstOn=false;P.lastBurst=-1;P.lastSec=-1;
   if(!g)return finishSession(false);
   var b=g.b!=null?P.blocks[g.b]:null;
-  if(g.type==='work'){bell(1);P.nextCue=2.5;P.tempo=0;P.tempoNext=b&&b.tempo?20+rnd()*15:1e9;P.swNext=b&&b.sw?b.sw:1e9;
+  if(g.type==='work'){if(b.k==='intervalo')beep(990,.35);else bell(1);P.nextCue=2.5;P.tempo=0;P.tempoNext=b&&b.tempo?20+rnd()*15:1e9;P.swNext=b&&b.sw?b.sw:1e9;
     if(b.mode==='lista'&&b.items){P.cue={c:'',n:b.items[(g.i-1)%b.items.length]};say(P.cue.n);P.nextCue=1e9;}
     else if(b.k==='comba'&&!b.bursts){P.cue={c:'Comba',n:blockName(b)};P.nextCue=1e9;}
+    else if(b.k==='intervalo'){P.cue={c:'¡DALE!',n:'Ronda '+g.i+' de '+g.n,burst:true};P.nextCue=1e9;}
     else if(b.mode==='libre'||b.k==='test'){P.cue={c:b.k==='test'?'¡A tope!':'Libre',n:b.k==='test'?'Cuenta tus golpes':'Trabaja a tu ritmo'};if(b.k==='test')say('¡A tope!',true);P.nextCue=1e9;}
   }else if(g.type==='task'){bell(1);say(b.text+(g.n>1?', serie '+g.i+' de '+g.n:''),true);}
-  else if(g.type==='rest'){if(P.i>0&&P.segs[P.i-1].type==='work')bell(3);var nb=P.blocks[g.next],ni=nextWorkLabel();say(g.between?'Descanso. Siguiente: '+blockName(nb):'Descanso',true);}
+  else if(g.type==='rest'){var pw=P.i>0&&P.segs[P.i-1];if(pw&&pw.type==='work'){if(P.blocks[pw.b].k==='intervalo')beep(440,.6);else bell(3);}var nb=P.blocks[g.next],ni=nextWorkLabel();if(!(b&&b.k==='intervalo'&&g.dur<20))say(g.between?'Descanso. Siguiente: '+blockName(nb):'Descanso',true);}
   else if(g.type==='prep'){say('Prepárate. '+blockName(P.blocks[0]),true);}
   renderPlayer();
 }
@@ -789,7 +880,7 @@ function nextSeg(){var g=curSeg();if(boxRound(g))P.doneRounds++;P.i++;if(P.i>=P.
 function tick(){if(!P||P.paused)return;var g=curSeg();if(!g)return;if(g.type==='task')return;var el=segElapsed(),left=g.dur-el,b=g.b!=null?P.blocks[g.b]:null;
   var sec=Math.ceil(left);
   if(g.type!=='work'&&sec<=3&&sec>=1&&sec!==P.lastSec){beep(sec===1?990:660,.12);}
-  if(g.type==='work'&&cfg().warn10&&g.dur>=40&&left<=10&&!P.warned){P.warned=true;clap();}
+  if(g.type==='work'&&b.k!=='intervalo'&&cfg().warn10&&g.dur>=40&&left<=10&&!P.warned){P.warned=true;clap();}
   P.lastSec=sec;
   if(g.type==='work'&&b)cueTick(b,el,left);
   if(left<=0){nextSeg();return;}
@@ -891,15 +982,29 @@ function setCfg(k,v){cfg()[k]=v;saveState();}
 document.addEventListener('click',function(e){
   var t=e.target.closest('button,[data-act],label');if(!t)return;
   var pl=t.getAttribute('data-pl');if(pl){playerAction(pl);return;}
+  var swa=t.getAttribute('data-sw');if(swa){swAction(swa);return;}
+  var lt=t.getAttribute('data-lt');if(lt){S.ui.libTab=lt;route();return;}
+  var L0=S.state?LB():null,R0=L0&&L0.rt,I0=L0&&L0.iv;
+  var rtp=t.getAttribute('data-rtp');if(rtp){var pr=RT_PRESETS.concat(S.state.presets||[]).filter(function(x){return x.id===rtp;})[0];if(pr){L0.rt={pid:pr.id,name:pr.name,k:pr.k,n:pr.n,w:pr.w,r:pr.r,combos:pr.combos,rate:pr.rate,M:!!pr.M};saveState();route();}return;}
+  var ivp=t.getAttribute('data-ivp');if(ivp){var ip=IV_PRESETS.filter(function(x){return x.id===ivp;})[0];L0.iv={pid:ip.id,name:ip.name,n:ip.n,w:ip.w,r:ip.r,k:I0.k};saveState();route();return;}
+  var rk=t.getAttribute('data-rk');if(rk){R0.k=rk;R0.pid=null;R0.name='Personalizado';saveState();openRt();return;}
+  var rw=t.getAttribute('data-rw');if(rw){R0.w=+rw;R0.pid=null;R0.name='Personalizado';saveState();openRt();return;}
+  var rrs=t.getAttribute('data-rrs');if(rrs){R0.r=+rrs;R0.pid=null;R0.name='Personalizado';saveState();openRt();return;}
+  var pdel=t.getAttribute('data-pdel');if(pdel){S.state.presets=S.state.presets.filter(function(x){return x.id!==pdel;});saveState();openRt();return;}
+  var ik=t.getAttribute('data-ik');if(ik){I0.k=ik;saveState();openIv();return;}
+  var tmk=t.getAttribute('data-tmk');if(tmk){L0.tm.k=tmk;saveState();t.parentNode.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b===t));});return;}
+  var swk=t.getAttribute('data-swk');if(swk){SW.k=swk;swSheet();return;}
+  var bk=t.getAttribute('data-bk');if(bk){BLD.name=$('b-name').value;BLD.add.k=bk;renderBuilder();return;}
+  var baw=t.getAttribute('data-baw');if(baw){BLD.name=$('b-name').value;BLD.add.w=+baw;renderBuilder();return;}
+  var bar=t.getAttribute('data-bar');if(bar){BLD.name=$('b-name').value;BLD.add.r=+bar;renderBuilder();return;}
+  var bup=t.getAttribute('data-bup');if(bup){BLD.name=$('b-name').value;var ix=+bup,tmp=BLD.blocks[ix-1];BLD.blocks[ix-1]=BLD.blocks[ix];BLD.blocks[ix]=tmp;renderBuilder();return;}
+  var bdel=t.getAttribute('data-bdel');if(bdel){BLD.name=$('b-name').value;BLD.blocks.splice(+bdel,1);renderBuilder();return;}
   var tab=t.getAttribute('data-tab');if(tab){S.ui.tab=tab;var ptt=t.getAttribute('data-pt');if(ptt)S.ui.planTab=ptt;route();return;}
   var pt=t.getAttribute('data-pt');if(pt){S.ui.planTab=pt;route();return;}
   var gt=t.getAttribute('data-gt');if(gt){S.ui.progTab=gt;route();return;}
   var cv=t.getAttribute('data-cfgv');if(cv){var v=t.getAttribute('data-v');setCfg(cv,v);t.parentNode.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b===t));});return;}
   var fl=t.getAttribute('data-feel');if(fl){PICKED=fl;t.parentNode.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b===t));});var fm=$('feel-msg');if(fm)fm.textContent='';return;}
   var nc=t.getAttribute('data-nc');if(nc){if(nc==='del')NEWC.pop();else if(nc==='b'){var lst=NEWC[NEWC.length-1];if(lst&&/^[2-6]$/.test(lst))NEWC[NEWC.length-1]=lst+'b';}else if(NEWC.length<10)NEWC.push(nc);renderComboNew();return;}
-  var lk=t.getAttribute('data-lk');if(lk){LIBRE.k=lk;openLibre();return;}
-  var lw=t.getAttribute('data-lw');if(lw){LIBRE.w=+lw;openLibre();return;}
-  var lrs=t.getAttribute('data-lrst');if(lrs){LIBRE.r=+lrs;openLibre();return;}
   var a=t.getAttribute('data-act');if(!a)return;var id=t.getAttribute('data-id');
   if(a.indexOf('login-')===0&&a!=='login-open'){loginAction(a);return;}
   switch(a){
@@ -908,8 +1013,22 @@ document.addEventListener('click',function(e){
     case 'start-mi':startSession(miSesion());break;
     case 'start-reto':var rs=retoSession();if(rs)startSession(rs);break;
     case 'start-evo':startSession(evoSession(id));break;
-    case 'libre':openLibre();break;
-    case 'start-libre':var L=LIBRE,vo=$('lvoice').checked;LIBRE.voice=vo;startSession({src:{t:'libre'},title:'Asaltos libres',name:KIND[L.k],sub:'',blocks:[blk(L.k,L.n,L.w,L.r,vo&&L.k!=='comba'?{rate:12}:{mode:'libre'})]});break;
+    case 'rt-edit':openRt();break;
+    case 'rt-start':var RR=LB().rt;startSession({src:{t:'libre'},title:'Cronómetro de asaltos',name:RR.name||'Personalizado',sub:'',blocks:rtBlocks(RR)});break;
+    case 'rt-save':var nm=(($('rt-name')||{}).value||'').trim();if(!nm){toast('Ponle un nombre al preajuste');break;}var R1=LB().rt,np={id:uid('u-'),name:nm.slice(0,24),k:R1.k,n:R1.n,w:R1.w,r:R1.r,combos:R1.combos,rate:R1.rate,M:R1.M};S.state.presets=(S.state.presets||[]).concat([np]).slice(-8);R1.pid=np.id;R1.name=np.name;saveState();closeSheet();route();toast('Preajuste guardado');break;
+    case 'iv-edit':openIv();break;
+    case 'iv-start':var II=LB().iv;startSession({src:{t:'libre'},title:'Intervalos',name:II.name||'Personalizado',sub:'',blocks:ivBlocks(II)});break;
+    case 'tm-start':var MM=LB().tm;startSession({src:{t:'libre'},title:'Temporizador',name:KIND[MM.k]+' '+MM.min+"'",sub:'',blocks:tmBlocks(MM)});break;
+    case 'sw-start':swStart();break;
+    case 'sw-save':var w0={id:uid('w-'),startedAt:SW.startedAt,mins:Math.max(1,Math.round(SW.total/60000)),rounds:0,title:'Cronómetro · '+KIND[SW.k],src:{t:'crono'},feel:null,note:SW.laps.length?SW.laps.length+' vueltas · '+fmtMs(SW.total):fmtMs(SW.total)};S.workouts.unshift(w0);Store.save(w0.id,w0);S.state.xp+=Math.round(w0.mins*1.5);saveState();SW=null;closeSheet();route();toast('Guardado en el historial');break;
+    case 'sw-discard':SW=null;closeSheet();break;
+    case 'b-new':openBuilder(null);break;
+    case 'b-edit':openBuilder(id);break;
+    case 'b-add':BLD.name=$('b-name').value;if(BLD.add.k==='tarea'){BLD.add.text=(($('b-text')||{}).value||'').trim();if(!BLD.add.text){toast('Escribe el ejercicio');break;}}BLD.blocks.push(bldBlock(BLD.add));renderBuilder();break;
+    case 'b-save':var nmb=($('b-name').value||'').trim()||('Sesión '+((S.state.mySessions||[]).length+1));var list=S.state.mySessions||(S.state.mySessions=[]);
+      if(BLD.id){list.forEach(function(x){if(x.id===BLD.id){x.name=nmb;x.blocks=BLD.blocks;}});}else list.push({id:uid('s-'),name:nmb,blocks:BLD.blocks});saveState();closeSheet();S.ui.libTab='sesiones';route();toast('Sesión guardada');break;
+    case 'b-del':S.state.mySessions=S.state.mySessions.filter(function(x){return x.id!==BLD.id;});saveState();closeSheet();route();break;
+    case 'ms-start':var msx=S.state.mySessions.filter(function(x){return x.id===id;})[0];if(msx)startSession({src:{t:'libre',id:id},title:'Mi sesión libre',name:msx.name,sub:'',blocks:msx.blocks});break;
     case 'prog-open':openProg(id);break;
     case 'plan-start':S.state.plan={id:id,done:0,startedAt:Date.now()};saveState();closeSheet();S.ui.tab='hoy';route();toast('Programa activado: '+progById(id).name);break;
     case 'plan-stop':S.state.plan=null;saveState();closeSheet();route();break;
@@ -939,16 +1058,21 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('change',function(e){var t=e.target;
   var k=t.getAttribute('data-cfg');if(k){setCfg(k,t.checked);return;}
+  if(t.id==='rt-combos'||t.id==='rt-M'){var R3=LB().rt;if(t.id==='rt-combos')R3.combos=t.checked;else R3.M=t.checked;R3.pid=null;R3.name='Personalizado';saveState();return;}
+  if(t.id==='b-M'){BLD.add.M=t.checked;return;}
   var kt=t.getAttribute('data-cfgt');if(kt){setCfg(kt,t.value.trim().slice(0,30));return;}
   if(t.id==='imp'&&t.files&&t.files[0]){var fr=new FileReader();fr.onload=function(){try{var d=JSON.parse(fr.result);if(d.app!=='corner-pro')throw 0;S.state=sanitize(d.state);saveState();(d.workouts||[]).forEach(function(w){if(w&&w.id&&!S.workouts.some(function(x){return x.id===w.id;})){S.workouts.push(w);Store.save(w.id,w);}});S.workouts.sort(function(a,b){return b.startedAt-a.startedAt;});route();toast('Copia restaurada');}catch(err){toast('Ese archivo no es una copia de Corner Pro');}};fr.readAsText(t.files[0]);}
 });
 document.addEventListener('input',function(e){var t=e.target;
   var k=t.getAttribute('data-cfgr');if(k){var v=+t.value;setCfg(k,v);var lab={vrate:'vr',maxLen:'ml',weekGoal:'wg'}[k];if(lab)$(lab).textContent=k==='vrate'?v.toFixed(2).replace('.',','):v;return;}
   if(t.getAttribute('data-act-range')==='adj'){S.state.adj.rate=+t.value;saveState();$('ar').textContent=(t.value>=0?'+':'')+t.value;return;}
-  var lr=t.getAttribute('data-lr');if(lr){LIBRE[lr]=+t.value;$('ln').textContent=t.value;}
+  var rr=t.getAttribute('data-rr');if(rr){var R2=LB().rt;R2[rr]=+t.value;if(rr==='n'){R2.pid=null;R2.name='Personalizado';}setLbl('rt-'+rr,t.value);saveState();return;}
+  var ir=t.getAttribute('data-ir');if(ir){var I2=LB().iv;I2[ir]=+t.value;I2.pid=null;I2.name='Personalizado';setLbl('iv-'+ir,ir==='n'?t.value:dur(+t.value));saveState();return;}
+  var tmr=t.getAttribute('data-tmr');if(tmr){LB().tm.min=+t.value;setLbl('tm-min',t.value+' minutos');saveState();return;}
+  var ba=t.getAttribute('data-ba');if(ba){BLD.add[ba]=+t.value;setLbl('ba-'+ba,ba==='rate'&&!+t.value?'sin combos':t.value);return;}
 });
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('modal').innerHTML&&!P)closeSheet();});
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&P)takeWake();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('modal').innerHTML&&!P&&!SW)closeSheet();});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&(P||(SW&&SW.run)))takeWake();});
 $('modal').addEventListener('click',function(e){if(e.target===$('modal')&&!P)closeSheet();});
 
 /* ====== Arranque ====== */
