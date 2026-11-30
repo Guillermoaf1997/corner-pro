@@ -178,13 +178,31 @@ var WARM=C(10,{name:'Calentamiento: comba freestyle',warm:true});
 var FIN=blk('hombros',4,45,15,{mode:'lista',M:true,name:'Resistencia de hombros',items:['Golpes rectos con mancuernas','Elevaciones frontales','Guardia alta inmóvil','Ganchos cortos con mancuernas']});
 var SUAVE=SH(3,{mode:'libre',name:'Sombra suave y movilidad',easy:true});
 
-/* Tu sesión tipo, ~65 min */
-var MI_SESION={id:'mi-sesion',name:'Mi sesión',desc:'Tu sesión de siempre: comba, sombra con mancuernas, 9 asaltos de saco, pera y hombros.',blocks:[
+/* Tu sesión tipo, ~65 min: técnica fresca, potencia, ráfagas y un último asalto con las piernas cansadas */
+var MI_SESION={id:'mi-sesion',name:'Mi sesión',desc:'Comba, sombra con mancuernas, 9 asaltos de saco por fases, pera y hombros.',blocks:[
   WARM,
-  MS(2,{name:'Sombra con mancuernas'}),
-  SB(9,{rate:12,bursts:[60,15,'¡Ráfaga!',40],name:'Saco: combinaciones, potencia y volumen'}),
-  PR(2,{rate:10,def:.25}),
+  MS(2,{name:'Sombra con mancuernas',theme:'Manos rápidas, guardia arriba'}),
+  SB(9,{rate:12,name:'Saco: técnica, potencia y fondo',rounds:[
+    {theme:'Jab: dobla, entra y sal',cmb:['1','1-1','1-2','1-1-2','1-Sa'],rate:11},
+    {theme:'Cabeza y cuerpo',body:.45,cmb:['1-2-3b','1-2-3b-3','1b-2-3','3b-3-2']},
+    {theme:'Contraataque: defiende y responde',mode:'contra',every:6},
+    {theme:'Potencia: pocos golpes, todos fuertes, y fuera',power:true,rate:7,exit:.8,cmb:['1-2','2-3','3-2','1-2-3']},
+    {theme:'Potencia al cuerpo y arriba',power:true,rate:7,exit:.7,body:.4,cmb:['2b-3','3b-3','1-2-3b-3']},
+    {theme:'Combos largos con salida',rate:12,exit:.8,cmb:['1-2-3-2','1-6-3-2','1-2-Rd-2']},
+    {theme:'Volumen sin parar',rate:16,bursts:[45,15,'¡Ráfaga!',25]},
+    {theme:'Ráfagas: tres de diez segundos',rate:12,bursts:[50,10,'¡Ráfaga!',30]},
+    {theme:'Tercer asalto de la velada: técnica limpia con las piernas cansadas',rate:14,tempo:true,exit:.6}]}),
+  PR(2,{rate:10,def:.25,theme:'Precisión y esquiva al rebote'}),
   FIN]};
+/* Sesión suave para después de un día duro en el gimnasio */
+var RECUP={id:'recup',name:'Sesión de recuperación',desc:'Técnica suelta para recuperar sin parar.',blocks:[
+  C(8,{name:'Comba suave'}),
+  SH(3,{mode:'libre',easy:true,name:'Sombra suelta',theme:'Técnica suelta, sin apretar'}),
+  SB(4,{rate:8,easy:true,name:'Saco técnico',vm:'tema',theme:'Golpes limpios al 60 %'}),
+  PR(2,{rate:8,easy:true})]};
+/* Sprints de golpes: 3" a tope y 10" de descanso, 14 repeticiones por bloque */
+function SPR(n){return blk('sprint',n,3,10,{name:'Sprints de golpes 3"/10"',gap:60,note:'Rectos a máxima velocidad durante 3 segundos.'});}
+var SPRINTS={id:'sprints',name:'Sprints de golpes',desc:'3 bloques de 14 sprints de 3" con 10" de descanso.',blocks:[C(8,{name:'Calentamiento: comba'}),SH(2,{rate:10,name:'Sombra para entrar en calor'}),SPR(14),SPR(14),SPR(14),PR(2,{rate:10})]};
 
 /* ====== Programas (adaptados: nivel avanzado, 3'/1', sin carrera, sin core ni fuerza) ====== */
 var PROGRAMS=[
@@ -203,7 +221,7 @@ var PROGRAMS=[
   {name:'Fondo con comba',blocks:[C(20,{name:'Comba continua 20\'',note:'Opcional: 10 cuestas de 30" a tope.'})]}]},
  {name:'Específico',weeks:3,sessions:[
   {name:'Simulacro de combate',blocks:[WARM,SB(3,{rate:16,tempo:true,bursts:[30,10,'¡Ráfaga!',15],name:'Simulacro 3×3\' a ritmo de combate'}),SB(6,{rate:12,name:'Saco técnico'}),FIN]},
-  {name:'Técnica y pera',blocks:[WARM,PR(6,{rate:12,def:.3}),SH(4,{rate:12,def:.3})]},
+  {name:'Técnica y pera',blocks:[WARM,PR(6,{rate:12,def:.3}),SH(4,{mode:'rival',every:6,name:'Sombra: rival imaginario'})]},
   {name:'Simulacro de combate',blocks:[WARM,SB(3,{rate:16,tempo:true,bursts:[30,10,'¡Ráfaga!',15],name:'Simulacro 3×3\' a ritmo de combate'}),SH(4,{mode:'contra',every:4,name:'Sombra: contraataque'}),FIN]},
   {name:'Técnica al cuerpo',blocks:[WARM,SB(6,{rate:12,body:.4}),PR(4,{rate:12})]},
   {name:'Fondo con comba',blocks:[C(20,{name:'Comba continua 20\''})]}]},
@@ -220,9 +238,12 @@ var PROGRAMS=[
   {name:'D−4 · Ritmo vivo',blocks:[SB(4,{rate:14}),C(10,{name:'Comba 10\''})]},
   {name:'D−3 · Descanso activo',blocks:[SUAVE]},
   {name:'D−2 · Sombra fluida',blocks:[SH(3,{rate:10,easy:true,name:'Sombra fluida'})]}]}]},
+{id:'p-sprints',name:'Sprints de golpes',lvl:'Nivel 5–10',weeks:4,days:3,desc:'Método probado en boxeadores amateur: series de 3" golpeando a tope con 10" de descanso, 3 bloques de 14. Unos 2 minutos de golpeo a tope por sesión, 3 días por semana durante 4 semanas, mejoró el golpeo y la potencia aeróbica de brazos.',phases:[
+ {name:'Adaptación',weeks:1,sessions:[{blocks:[C(8,{name:'Calentamiento: comba'}),SH(2,{rate:10}),SPR(10),SPR(10),SPR(10),PR(2,{rate:10})]}]},
+ {name:'Protocolo completo',weeks:3,sessions:[{blocks:SPRINTS.blocks}]}]},
 {id:'p-saco',name:'Saco: técnica y volumen',lvl:'Nivel 4–6',weeks:6,days:3,desc:'Combinaciones de 3, 4 y 5 golpes cada vez más rápidas, con defensas a partir de la segunda fase.',phases:[
  {name:'Tres golpes',weeks:2,sessions:[{blocks:[WARM,MS(2),SB(9,{rate:12,cmb:['1-2-3','1-2-5','2-3-2','1-1-2']}),PR(2),FIN]}]},
- {name:'Cuatro golpes con defensa',weeks:2,sessions:[{blocks:[WARM,MS(2),SB(9,{rate:14,def:.25,cmb:['1-2-3-2','1-2-E-2-3','1-6-3-2','1-2-5-2']}),PR(2),FIN]}]},
+ {name:'Cuatro golpes con defensa',weeks:2,sessions:[{blocks:[WARM,MS(2),SB(9,{rate:14,def:.25,cmb:['1-2-3-2','1-2-Ed-2-3','1-6-3-2','1-2-5-2']}),PR(2),FIN]}]},
  {name:'Cinco golpes',weeks:2,sessions:[{blocks:[WARM,MS(2),SB(10,{rate:15,cmb:['1-2-3-2-3b','1-2-5-2-3','1-1-2-3-2','1-6-3-2-3']}),PR(2),FIN]}]}]},
 {id:'p-potencia',name:'Potencia en el saco',lvl:'Nivel 5–7',weeks:6,days:3,desc:'Para tu estilo de pegador: mecánica de cadera, combinaciones cortas a tope y potencia que aguanta los tres asaltos.',phases:[
  {name:'Mecánica',weeks:2,sessions:[{blocks:[WARM,MS(2),SB(6,{power:true,rate:6,cmb:['2','3','2','3','2-3'],note:'Cada golpe al 100 %: gira cadera y pie.'}),PR(2),FIN]}]},
@@ -239,15 +260,15 @@ var PROGRAMS=[
 {id:'p-pera',name:'Pera de suelo a techo',lvl:'Nivel 2–8',weeks:6,days:3,desc:'Precisión y esquivar el rebote, lo que más usas de la pera.',phases:[
  {name:'Vista y ritmo',weeks:2,sessions:[{blocks:[WARM,PR(6,{rate:10,cmb:['1','1-1','1-2']}),SB(4,{rate:12}),FIN]}]},
  {name:'Combinaciones',weeks:2,sessions:[{blocks:[WARM,PR(6,{rate:12,cmb:['1-2','1-1-2','1-2-1']}),SB(4,{rate:12}),FIN]}]},
- {name:'Defensa con el rebote',weeks:2,sessions:[{blocks:[WARM,PR(6,{rate:12,def:.4,cmb:['1-E','1-2-R','1-1-E-2']}),SB(4,{rate:12}),FIN]}]}]},
+ {name:'Defensa con el rebote',weeks:2,sessions:[{blocks:[WARM,PR(6,{rate:12,def:.4,cmb:['1-Ed','1-2-Rd','1-1-Ed-2']}),SB(4,{rate:12}),FIN]}]}]},
 {id:'p-defensa',name:'Defensa y esquivas',lvl:'Nivel 4–6',weeks:6,days:3,desc:'La voz te pide esquivas, rodadas, bloqueos y pasos atrás.',phases:[
  {name:'Bloqueos y esquivas',weeks:2,sessions:[{blocks:[WARM,SH(4,{mode:'defensa',every:5,name:'Sombra: defensa'}),SB(6,{rate:10,def:.2}),PR(2),FIN]}]},
- {name:'Rodar y pasos',weeks:2,sessions:[{blocks:[WARM,SH(4,{rate:10,def:.3,cmb:['1-2-R-2-3','R-3-2','E-2-3']}),PR(4,{def:.35}),SB(4,{rate:12}),FIN]}]},
- {name:'Defensa en combinación',weeks:2,sessions:[{blocks:[WARM,SB(9,{rate:12,def:.35,cmb:['1-2-E-2-3','R-3-2','Bl-2-3']}),PR(2),FIN]}]}]},
+ {name:'Rodar y pasos',weeks:2,sessions:[{blocks:[WARM,SH(4,{rate:10,def:.3,cmb:['1-2-Rd-2-3','Ri-3-2','Ed-2-3']}),PR(4,{def:.35}),SB(4,{rate:12}),FIN]}]},
+ {name:'Defensa en combinación',weeks:2,sessions:[{blocks:[WARM,SH(3,{mode:'rival',every:6,name:'Sombra: rival imaginario'}),SB(9,{rate:12,def:.35,cmb:['1-2-Rd-2-3','Ri-3-2','Bl-2-3']}),PR(2),FIN]}]}]},
 {id:'p-contra',name:'Contraataque',lvl:'Nivel 6–8',weeks:6,days:3,desc:'Esquiva y responde: la voz te marca la defensa y la respuesta.',phases:[
  {name:'Esquiva y responde',weeks:2,sessions:[{blocks:[WARM,SH(4,{mode:'contra',every:5,name:'Sombra: contraataque'}),SB(6,{rate:12}),FIN]}]},
  {name:'Timing con la pera',weeks:2,sessions:[{blocks:[WARM,PR(6,{mode:'contra',every:4}),SB(4,{rate:12}),FIN]}]},
- {name:'Intercambios',weeks:2,sessions:[{blocks:[WARM,SB(9,{mode:'contra',every:4,rate:12,name:'Saco: ataca y responde'}),PR(2),FIN]}]}]},
+ {name:'Intercambios',weeks:2,sessions:[{blocks:[WARM,SH(3,{mode:'rival',every:6,name:'Sombra: rival imaginario'}),SB(9,{mode:'contra',every:4,rate:12,name:'Saco: ataca y responde'}),PR(2),FIN]}]}]},
 {id:'p-cuerpo',name:'Trabajo al cuerpo',lvl:'Nivel 4–7',weeks:4,days:3,desc:'Cambios de nivel con las piernas, no con la espalda.',phases:[
  {name:'Cambios de nivel',weeks:2,sessions:[{blocks:[WARM,MS(2),SB(9,{rate:12,body:.35,cmb:['1-2b','3b-3','2b-3']}),PR(2),FIN]}]},
  {name:'Cabeza y cuerpo',weeks:2,sessions:[{blocks:[WARM,MS(2),SB(9,{rate:13,body:.45,cmb:['1-2-3b-3','5b-2-3','1-2-3b-2']}),PR(2),FIN]}]}]},
@@ -284,8 +305,10 @@ var EVO=[
  {id:'e-comba',name:'Comba',mat:'Comba',adj:'Tiempo seguido e intervalos de dobles',f:function(t){return [CR(L(4,3,t),L(120,300,t),60,{bursts:t>.2?[60,L(10,30,t),'¡Dobles!',20]:null,name:'Comba'})];}},
  {id:'e-defensa',name:'Defensa',mat:'Sombra',adj:'Frecuencia y variedad de defensas',f:function(t){return [SH(L(3,5,t),{mode:'defensa',every:L(6,2,t),mix:t*.5,name:'Sombra: defensa'})];}},
  {id:'e-contra',name:'Contraataque',mat:'Sombra y pera',adj:'Tiempo de respuesta tras la orden',f:function(t){return [SH(L(3,4,t),{mode:'contra',every:L(6,3,t),maxLen:L(1,3,t),name:'Sombra: contraataque'}),PR(L(2,4,t),{mode:'contra',every:L(6,3,t),maxLen:L(1,3,t)})];}},
+ {id:'e-rival',name:'Rival imaginario',mat:'Sombra',adj:'Combos del rival más largos y más seguidos',f:function(t){return [SH(L(3,5,t),{mode:'rival',every:L(7,4,t),maxLen:L(2,4,t),name:'Sombra: rival imaginario'})];}},
  {id:'e-cuerpo',name:'Trabajo al cuerpo',mat:'Saco',adj:'Proporción cabeza–cuerpo',f:function(t){return [WARM,SB(L(5,9,t),{rate:12,body:.2+t*.3})];}},
  {id:'e-pies',name:'Juego de pies',mat:'Sombra y comba',adj:'Frecuencia y tipo de desplazamiento',f:function(t){return [CR(2,180,60,{name:'Comba'}),SH(L(3,5,t),{mode:'pies',every:L(8,3,t),name:'Sombra: desplazamientos'})];}},
+ {id:'e-sprints',name:'Sprints de golpes',mat:'Saco',adj:'Sprints por bloque y número de bloques',f:function(t){var n=L(8,14,t),k=L(2,3,t),b=[C(8,{name:'Calentamiento: comba'})];for(var i=0;i<k;i++)b.push(SPR(n));return b;}},
  {id:'e-velocidad',name:'Velocidad de manos',mat:'Saco y pera',adj:'Ráfagas por asalto y su duración',f:function(t){var e=L(60,30,t),d=L(10,20,t);return [WARM,SB(L(4,6,t),{rate:12,bursts:[e,d,'¡Rápido!',15]}),PR(2,{rate:12})];}},
  {id:'e-guardia',name:'Guardia de hierro',mat:'Mancuernas',adj:'Tiempo con peso y asaltos',f:function(t){return [blk('sombra',L(3,4,t),L(60,180,t),60,{M:true,rate:10,name:'Sombra con mancuernas',note:'Sin bajar la guardia.'})];}},
  {id:'e-simulacro',name:'Simulacro de combate',mat:'Saco y sombra',adj:'Ritmo base, ráfagas y cambios de ritmo',f:function(t){return [WARM,SB(3,{rate:L(12,18,t),tempo:t>.3,bursts:t>.5?[30,10,'¡Ráfaga!',15]:null,name:'Simulacro 3×3\''})];}},
@@ -318,10 +341,57 @@ var RETOS=[
  {id:'r-constancia',name:'Constancia',d:function(){return [blk('saco',1,600,0,{mode:'libre',name:'10\' mínimo de lo que quieras'})];},fin:null}
 ];
 
-/* ====== Golpes y combinaciones ====== */
-var NAMES={'1':'jab','2':'directo','3':'gancho','4':'gancho derecho','5':'uppercut','6':'uppercut derecho',E:'esquiva',R:'rueda',Bl:'bloquea',Pa:'atrás',Pv:'pivota'};
+
+/* ====== Rival del día: preparar el combate según el estilo del contrario ====== */
+function rivalSession(sh,sb,pr){return [WARM,SH(3,{name:'Sombra contra este rival',rounds:sh}),SB(6,{rate:12,name:'Saco: plan de combate',rounds:sb}),PR(2,{rate:10,rounds:pr}),FIN];}
+var RIVALES=[
+ {id:'v-zurdo',name:'Zurdo',plan:['Tu pie adelantado por fuera del suyo.','El directo de derecha por el centro es tu golpe.','Después de pegar, sal hacia tu izquierda, lejos de su zurda.','Gancho de izquierda cuando entre con su jab.'],
+  blocks:rivalSession([{theme:'Pie por fuera y directo',cmb:['2','1-2','2-3','1-2-3']},{theme:'Su zurda: esquiva y contra',mode:'contra',every:5},{theme:'Pega y sal a tu izquierda',exit:.8,cmb:['2-3-Sa','1-2-Sa']}],
+   [{theme:'Directo por el centro',cmb:['2','1-2','2-3','2-3-2']},{theme:'Gancho cuando entra',cmb:['3','3-2','Ei-3-2']},{theme:'Pie por fuera, directo y fuera',exit:.8,cmb:['1-2-Sa','2-3-Pv']}],
+   [{theme:'Directo de derecha preciso',cmb:['2','1-2']}])},
+ {id:'v-presion',name:'Presionador',plan:['No retrocedas en línea recta: pivota y sal en ángulo.','Jab de parada cuando entra.','Uppercut cuando baja la cabeza para entrar.','Castiga su entrada y vuelve a salir.'],
+  blocks:rivalSession([{theme:'Jab de parada y lateral',feet:.5,cmb:['1-Sa','1-1-Pv','1-2-Sa']},{theme:'Uppercut cuando entra',cmb:['5-2','6-3','5-2-3']},{theme:'Defiende su ataque',mode:'rival',every:5,rival:['1-2-3','3-2','2-3-2','1-2-3-2','3b-3']}],
+   [{theme:'Pivota y castiga',exit:.8,cmb:['1-2-Pv','3-Pv','1-2-3-Pv']},{theme:'Uppercuts por dentro',cmb:['5-2','6-3-2','1-6-3']},{theme:'Jab de parada',rate:14,cmb:['1','1-1','1-Sa','1-2']}],
+   [{theme:'Defensa al rebote',def:.4}])},
+ {id:'v-alto',name:'Alto y largo',plan:['Entra con la cabeza en movimiento, nunca en línea recta.','Jab al cuerpo para acortar distancia.','Dentro, trabaja el cuerpo: le cuesta defenderse.','Corta el ring: no le sigas, córtale el paso.'],
+  blocks:rivalSession([{theme:'Entra por debajo de su jab',def:.4,cmb:['Ed-2-3','Ei-3-2','1b-2-3']},{theme:'Corta el ring',mode:'pies',every:5},{theme:'Dentro y al cuerpo',body:.5,cmb:['3b-3','2b-3-2','1-2b-3']}],
+   [{theme:'Entra esquivando',def:.45,cmb:['Ed-2-3','Ei-3-2','Rd-2-3b']},{theme:'Cuerpo dentro',body:.55,cmb:['3b-3','2b-3-2','3b-3b-2']},{theme:'Jab al cuerpo y entra',cmb:['1b-2-3','1b-2b-3','1-1b-2']}],
+   [{theme:'Entra y sal',exit:.7}])},
+ {id:'v-contra',name:'Contragolpeador',plan:['Finta antes de entrar: haz que se mueva primero.','Doble jab para sacarle de su sitio.','Combos largos y sal: no te quedes a recibir su contra.','Cambia el ritmo para que no te lea.'],
+  blocks:rivalSession([{theme:'Doble jab y finta',cmb:['1-1-2','1-1-2-3'],note:'Finta antes de cada entrada.'},{theme:'Combos largos con salida',exit:.9,cmb:['1-2-3-2-Sa','1-2-Rd-2','1-6-3-2-Pv']},{theme:'Cambios de ritmo',tempo:true}],
+   [{theme:'Doble jab y entra',cmb:['1-1-2','1-1-2-3','1-1-2-3b']},{theme:'Pega, rueda y vuelve',exit:.9,cmb:['1-2-Rd-2','2-3-Rd-2-3','1-2-3-Rd-2']},{theme:'Cambia el ritmo',tempo:true,rate:14}],
+   [{theme:'Combinaciones y salida',exit:.7}])},
+ {id:'v-pegador',name:'Pegador',plan:['No cambies golpes con él.','Jab y fuera: que golpee el aire.','Rueda bajo sus ganchos y contesta.','En el tercer asalto llega cansado: ahí aprietas.'],
+  blocks:rivalSession([{theme:'Jab y fuera',cmb:['1-Sa','1-2-Pa','1-1-Pv']},{theme:'Rueda bajo sus ganchos',mode:'rival',every:5,rival:['3','2-3','3-2','1-2-3','3-3']},{theme:'Aprieta al final',bursts:[40,15,'¡Aprieta!',60]}],
+   [{theme:'Jab, jab y fuera',cmb:['1','1-1','1-Sa','1-2-Pa']},{theme:'Rueda y contesta',mode:'contra',every:5},{theme:'Tercer asalto: aprieta',rate:15,bursts:[40,15,'¡Aprieta!',60]}],
+   [{theme:'Esquiva el rebote y contesta',def:.45}])}
+];
+
+/* ====== Golpes y combinaciones (guardia ortodoxa; el zurdo invierte los lados) ======
+   Regla de esquina: hacia donde te mueves, carga esa mano.
+   Esquivar o rodar a la izquierda carga la izquierda (gancho, uppercut); a la derecha, la derecha (directo, gancho derecho). */
+var NAMES={'1':'jab','2':'directo','3':'gancho','4':'gancho derecho','5':'uppercut','6':'uppercut derecho',
+  Ed:'esquiva derecha',Ei:'esquiva izquierda',Rd:'rueda derecha',Ri:'rueda izquierda',Bl:'bloquea',Pa:'paso atrás',Pv:'pivota',Sa:'sal en ángulo',
+  E:'esquiva',R:'rueda'};
+var SHORT={Ed:'ED',Ei:'EI',Rd:'RD',Ri:'RI',Bl:'BL',Pa:'PA',Pv:'PV',Sa:'SAL'};
+/* Qué contraataque deja cargado cada defensa */
+var COUNTER={Ed:['2','2','4','2-3'],Ei:['3','3','3b','5','3-2'],Rd:['2','2','4','2-3'],Ri:['3','3','3b','3-2'],Pa:['2','1-2','2-3'],Bl:['2','3-2','2-3']};
+/* Transiciones naturales entre golpes: se alternan manos y no se vuelve a media distancia tras entrar */
+var FLOW={'1':{'2':6,'1':1.2,'6':1,'4':.6},'2':{'3':6,'5':1.4,'3b':1.6,'1':.3},'3':{'2':5,'4':1,'6':1,'3b':.6},'4':{'3':3,'5':1.5},'5':{'2':3,'3':1.2,'4':1},'6':{'3':4,'5':1}};
 var LIB=['1-1','1-2','2-3','3-2','1-6','1-1-2','1-2-3','1-2-5','2-3-2','1-6-3','1-2-3b','3b-3-2','1-2-3-2','1-2-5-2','1-6-3-2','1-1-2-3','1-2-3b-3','2-3-2-3','1-2-3-2-3b','1-2-5-2-3','1-1-2-3-2','1-2-3b-3-2','1-6-3-2-3'];
-var DEF_LIB=['1-2-E-2-3','1-2-R-2-3','E-2-3','R-3-2','Pa-1-2','Bl-2-3','1-2-Pv','2-3-R-3-2'];
+var DEF_LIB=['1-2-Rd-2','1-2-3-Rd-2','Ed-2-3','Ei-3-2','Ri-3-2','Rd-2-3','Pa-2','Pa-1-2','Bl-2-3','1-2-Sa','1-2-3-Pv','2-3-Rd-2-3','1-Ed-2','1-2-Ei-3-2'];
+/* Repertorio con nombre: la voz dice el nombre y tú lanzas el combo de memoria */
+var NAMED=[
+ {c:'1-2',n:'El uno-dos'},{c:'1-1-2',n:'Doble jab'},{c:'1-2-3-2',n:'El clásico'},{c:'1-2-3b-3',n:'El martillo'},
+ {c:'1-6-3-2',n:'Por dentro'},{c:'2-3-2',n:'Derecha-izquierda-derecha'},{c:'1-2-Rd-2',n:'Pega, rueda y vuelve'},
+ {c:'1-2-3-Sa',n:'Tres y fuera'},{c:'Ed-2-3',n:'Contra al jab'},{c:'Ei-3-2',n:'Contra al directo'},
+ {c:'Ri-3b-3',n:'Bajo el gancho'},{c:'1b-2-3',n:'Abajo-arriba'}];
+/* Combinaciones que te lanza el rival imaginario y cómo se defienden */
+var RIVAL_COMBOS=['1','1-1','1-2','1-2-3','2','2-3','3','1-3','1-2-3-2','3b-3','1-6-3','2-3-2'];
+var RIVAL_DEF={'1':['Ed','Bl','Pa'],'2':['Ei','Bl','Pa'],'3':['Rd'],'4':['Ri','Bl'],'5':['Bl','Pa'],'6':['Bl','Pa'],'1b':['Bl'],'2b':['Bl'],'3b':['Bl']};
+/* Consejos de esquina */
+var CORNER_TIPS=['Barbilla abajo y manos a la cara.','Después de pegar, sal en ángulo.','Más jab: el jab lo abre todo.','Suelta el aire con cada golpe.','Golpea al cuerpo y la cabeza caerá.','Gira el pie de atrás en el directo.','Mueve la cabeza después de cada combinación.','Relaja los hombros: la velocidad sale de soltar.','No te quedes en la misma línea.','Termina cada combinación con la guardia arriba.'];
+var CORNER_SHOUTS=['¡Manos arriba!','¡Barbilla abajo!','¡Mueve la cabeza!','¡Respira!','¡Pies vivos!','¡Jab!','¡Sal en ángulo!','¡Al cuerpo!'];
 
 </script>
 <script>
@@ -425,7 +495,7 @@ var Store={
 };
 
 /* ====== Estado ====== */
-var DEFCFG={guard:'orto',maxLen:5,ritmo:3,voice:true,vrate:1.05,def:'aveces',feet:'vez',mix:'mezcla',warn10:true,bell:true,own:true,fightDate:'',targetKg:null,weekGoal:4,name:''};
+var DEFCFG={guard:'orto',maxLen:5,ritmo:3,voice:true,vrate:1.05,def:'aveces',feet:'vez',mix:'mezcla',exits:'aveces',useNames:true,voiceMode:'mixto',corner:true,warn10:true,bell:true,own:true,fightDate:'',targetKg:null,weekGoal:4,name:''};
 var S={state:null,workouts:[],ui:{tab:'hoy',planTab:'prog',progTab:'resumen'}};
 function newState(){return {v:1,cfg:clone(DEFCFG),adj:{rate:DEFCFG.ritmo-5},feelHist:[],xp:0,plan:null,evo:{},reto:null,retosDone:[],combos:[],weights:[],presets:[],mySessions:[],libre:null,updatedAt:0};}
 function sanitize(st){var d=newState();for(var k in d)if(st[k]===undefined)st[k]=d[k];for(var c in DEFCFG)if(st.cfg[c]===undefined)st.cfg[c]=DEFCFG[c];return st;}
@@ -441,41 +511,69 @@ function rankOf(lv){var r=RANKS[0][1];RANKS.forEach(function(x){if(lv>=x[0])r=x[
 /* ====== Golpes y combinaciones ====== */
 function toks(c){return String(c).split('-').filter(Boolean);}
 function isPunch(t){return /^[1-6]b?$/.test(t);}
+function isDef(t){return /^(Ed|Ei|Rd|Ri|Bl|Pa|E|R)$/.test(t);}
+function isExit(t){return /^(Sa|Pv)$/.test(t);}
+function hand(t){return /^[135]/.test(t)?'L':/^[246]/.test(t)?'R':'';}
 function punchCount(c){return toks(c).filter(isPunch).length;}
 function tokName(t){if(NAMES[t])return NAMES[t];var m=/^([1-6])b$/.exec(t);if(m)return NAMES[m[1]]+' al cuerpo';return t;}
+function tokShort(t){return SHORT[t]||t;}
 function comboNames(c){return toks(c).map(tokName).join(', ');}
+function comboShow(c){return toks(c).map(tokShort).join('-');}
+/* Combos antiguos con «E» o «R» sin lado: el lado lo decide la mano que viene después */
+function normCombo(c){var t=toks(c);return t.map(function(x,i){if(x!=='E'&&x!=='R')return x;var nx=t[i+1],pv=t[i-1],side=nx?(hand(nx)==='L'?'i':'d'):(hand(pv)==='L'?'i':'d');return x+side;}).join('-');}
 function probDef(b){if(b.def!=null)return b.def;return {nunca:0,aveces:.15,siempre:.35}[cfg().def]||0;}
 function probFeet(b){if(b.feet!=null)return b.feet;return {no:0,vez:.08,si:.25}[cfg().feet]||0;}
+function probExit(b){if(b.exit!=null)return b.exit;return {nunca:0,aveces:.35,siempre:.7}[cfg().exits]||0;}
 function maxLenFor(b){return Math.max(1,Math.min(cfg().maxLen,b.maxLen||9));}
+function wpick(o){var tot=0,k;for(k in o)tot+=o[k];var r=rnd()*tot;for(k in o){r-=o[k];if(r<=0)return k;}return k;}
+function exitFor(last){return hand(last)==='R'?pick(['Rd','Rd','Sa','Pa']):pick(['Ei','Sa','Pv','Pa']);}
+/* Generador con lógica de boxeo: empieza casi siempre con jab, alterna manos,
+   no vuelve al jab cuando ya está dentro, termina con golpe de potencia y a menudo sale. */
 function genCombo(b){
   var max=maxLenFor(b),len=max<=1?1:Math.min(max,2+Math.floor(rnd()*rnd()*(max)+rnd()*1.2)),seq=[];
-  var lead=['1','3','5'],rear=['2','4','6'];
-  seq.push(rnd()<.72?'1':pick(['2','3','1']));
+  var body=b.body!=null?b.body:.12,r0=rnd();
+  if(b.body>=1)seq.push(pick(['1b','2b','3b']));
+  else seq.push(r0<.66?'1':r0<.76?'1b':r0<.88?'2':'3b');
   for(var i=1;i<len;i++){
-    var prev=seq[i-1][0],isLead=lead.indexOf(prev)>=0,last=i===len-1,p;
-    if(last&&b.power!==false)p=isLead?pick(['2','2','4','6']):pick(['3','3','5']);
-    else p=isLead?pick(['2','2','4','6']):pick(['1','3','3','5']);
+    var prev=seq[i-1],base=prev[0],opts=Object.assign({},FLOW[base]||FLOW['1']);
+    if(prev==='1'&&seq[i-2]==='1')delete opts['1'];
+    if(i===len-1&&b.power!==false){delete opts['1'];if(opts['5'])opts['5']*=.5;}
+    var p=wpick(opts);
+    if(p==='3'&&prev==='3b')p='3';
+    else if(/^[234]$/.test(p)&&(rnd()<body||b.body>=1))p+='b';
     seq.push(p);
   }
-  var body=b.body!=null?b.body:.12;
-  seq=seq.map(function(t,i){return i>0&&/[3456]/.test(t)&&rnd()<body?t+'b':t;});
   if(b.body>=1)seq=seq.map(function(t){return /^[2-6]$/.test(t)?t+'b':t;});
-  if(seq.length>1&&rnd()<probDef(b)){var at=1+Math.floor(rnd()*(seq.length-1));seq.splice(at,0,pick(['E','R','Bl','E','R']));}
-  if(rnd()<probFeet(b))seq.push(pick(['Pa','Pv','Pa']));
+  /* Defensa en mitad del combo: la que carga la mano del golpe que sigue */
+  if(seq.length>1&&rnd()<probDef(b)){var at=1+Math.floor(rnd()*(seq.length-1)),nx=seq[at];seq.splice(at,0,hand(nx)==='L'?pick(['Ei','Ri']):pick(['Ed','Rd','Pa']));}
+  if(rnd()<probExit(b))seq.push(exitFor(seq[seq.length-1]));
+  else if(rnd()<probFeet(b))seq.push(pick(['Pv','Sa','Pa']));
   return seq.join('-');
 }
-function nextCombo(b){
+function myCombos(){return (S.state.combos||[]).map(function(x){return typeof x==='string'?{c:normCombo(x),n:''}:{c:normCombo(x.c),n:x.n||''};});}
+/* Devuelve {c, n}: n es el nombre si viene del repertorio */
+function nextComboObj(b){
   var max=maxLenFor(b),mix=cfg().mix,fits=function(c){return punchCount(c)<=max&&punchCount(c)>=1;};
-  var pref=(b.cmb||[]).filter(fits),own=cfg().own?(S.state.combos||[]).filter(fits):[];
-  var lib=LIB.filter(fits).concat(probDef(b)>.2?DEF_LIB.filter(fits):[]);
-  if(b.body>=1)lib=lib.filter(function(c){return /b/.test(c);});
-  var r=rnd();
-  if(pref.length&&r<.55)return pick(pref);
-  if(mix==='aleatorios')return genCombo(b);
+  var pref=(b.cmb||[]).map(normCombo).filter(fits),own=cfg().own?myCombos().filter(function(x){return fits(x.c);}):[];
+  var named=cfg().useNames?NAMED.filter(function(x){return fits(x.c);}):[];
+  var lib=LIB.filter(fits).concat(probDef(b)>.2||probExit(b)>.5?DEF_LIB.filter(fits):[]);
+  if(b.body>=1){lib=lib.filter(function(c){return /b/.test(c);});named=named.filter(function(x){return /b/.test(x.c);});}
+  if(pref.length&&rnd()<(b.theme?.9:.55))return {c:pick(pref)};
+  if(mix==='aleatorios')return {c:genCombo(b)};
   if(own.length&&rnd()<(mix==='fijos'?.5:.3))return pick(own);
-  if(lib.length&&(mix==='fijos'||rnd()<.45))return pick(lib);
-  return genCombo(b);
+  if(named.length&&rnd()<(mix==='fijos'?.4:.2))return pick(named);
+  if(lib.length&&(mix==='fijos'||rnd()<.4)){var c=pick(lib);if(!/(Sa|Pv|Rd|Ei|Pa)$/.test(c)&&rnd()<probExit(b)*.6)c+='-'+exitFor(toks(c).pop());return {c:c};}
+  return {c:genCombo(b)};
 }
+function nextCombo(b){return nextComboObj(b).c;}
+/* Contraataque: defensa con lado y la respuesta que deja cargada */
+function counterCombo(b,def){var df=def||pick(['Ed','Ei','Rd','Ri','Pa','Bl']),resp=pick(COUNTER[df]),max=Math.min(maxLenFor(b),3);
+  var t=toks(resp);while(t.length<max&&rnd()<.45){var nx=wpick(FLOW[t[t.length-1][0]]);if(nx==='1')break;t.push(nx);}
+  return df+'-'+t.slice(0,max).join('-');}
+/* Rival imaginario: lo que te tira y la defensa encadenada + contra */
+function rivalDrill(b){var max=Math.min(maxLenFor(b),4),list=(b.rival||RIVAL_COMBOS).filter(function(c){return punchCount(c)<=max;}),rc=pick(list.length?list:['1-2']);
+  var defs=toks(rc).map(function(t){return pick(RIVAL_DEF[t]||['Bl']);}),last=defs[defs.length-1],cnt=COUNTER[last]?pick(COUNTER[last]):'2';
+  return {rival:rc,answer:defs.join('-')+'-'+cnt};}
 
 /* ====== Sonido: campana, aviso de 10 s y voz ====== */
 var AC=null;
@@ -504,14 +602,17 @@ function takeWake(){try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request(
 function dropWake(){try{if(wake)wake.release();}catch(e){}wake=null;}
 
 /* ====== Sesiones: bloques → segmentos ====== */
-var KIND={comba:'Comba',sombra:'Sombra',saco:'Saco',pera:'Pera',hombros:'Hombros',tarea:'Ejercicios',test:'Test',intervalo:'Intervalos',otro:'Otro'};
+var KIND={comba:'Comba',sombra:'Sombra',saco:'Saco',pera:'Pera',hombros:'Hombros',tarea:'Ejercicios',test:'Test',intervalo:'Intervalos',sprint:'Sprints',otro:'Otro'};
 function effRate(b){if(b.mode==='libre'||b.mode==='lista'||!b.rate&&b.k==='comba')return 0;var base=b.rate||10;if(b.easy||b.fixed)return base;return Math.max(4,Math.min(26,base+(S.state.adj.rate||0)));}
 function blockName(b){if(b.name)return b.name;var n=KIND[b.k]||b.k;if(b.k==='sombra'&&b.M)n='Sombra con mancuernas';return n;}
 function blockLine(b){
   if(b.k==='tarea')return (b.n>1?b.n+' × ':'')+b.text;
   var s=(b.n>1?b.n+'×':'')+dur(b.w)+(b.n>1&&b.r?'/'+dur(b.r):'');
   var extra=[];var rt=effRate(b);
-  if(b.mode==='defensa')extra.push('defensa cada '+b.every+'"');
+  if(b.k==='sprint')return b.n+' sprints de '+dur(b.w)+' con '+dur(b.r)+' de descanso';
+  if(b.rounds)extra.push('asaltos con tema');
+  if(b.mode==='rival')extra.push('rival imaginario');
+  else if(b.mode==='defensa')extra.push('defensa cada '+b.every+'"');
   else if(b.mode==='contra')extra.push('contraataque');
   else if(b.mode==='pies')extra.push('pies cada '+b.every+'"');
   else if(rt)extra.push(rt+' combos/min');
@@ -529,7 +630,7 @@ function buildSegs(blocks){
   blocks.forEach(function(b,bi){
     if(b.k==='tarea'){for(var i=1;i<=b.n;i++){segs.push({type:'task',b:bi,i:i,n:b.n,dur:0});var r=b.r!=null?b.r:30;if(i<b.n&&r)segs.push({type:'rest',b:bi,dur:r,next:bi});}}
     else for(var j=1;j<=b.n;j++){segs.push({type:'work',b:bi,i:j,n:b.n,dur:b.w});if(j<b.n&&b.r)segs.push({type:'rest',b:bi,dur:b.r,next:bi});}
-    var gap=b.chain?0:b.k==='tarea'?(b.r!=null?b.r:30):GAP;
+    var gap=b.chain?0:b.gap!=null?b.gap:b.k==='tarea'?(b.r!=null?b.r:30):GAP;
     if(bi<blocks.length-1&&gap)segs.push({type:'rest',b:bi,dur:gap,next:bi+1,between:true});
   });
   return segs;
@@ -584,7 +685,8 @@ Store.onStatus=syncBadge;
 
 /* ====== Vistas ====== */
 var FRASES=['El saco no devuelve, el rival sí. Entrena para él.','Guardia arriba, mentón abajo.','Los combates se ganan en los días que nadie ve.','Tercer asalto: ahí se ve quién ha entrenado.','Pega y no te dejes pegar.','Respira, relaja los hombros, suelta las manos.'];
-function blocksList(blocks){return '<ul class="blocks">'+blocks.map(function(b){return '<li><b>'+esc(blockTag(b))+'</b><span>'+esc(blockName(b))+' · '+esc(blockLine(b))+(b.note?'<br><span class="small muted">'+esc(b.note)+'</span>':'')+'</span></li>';}).join('')+'</ul>';}
+function roundsNote(b){if(!b.rounds)return b.theme?'Tema: '+b.theme:'';if(b.rounds.length>=b.n)return b.rounds.slice(0,b.n).map(function(r,i){return (i+1)+'. '+r.theme;}).join(' · ');return 'Temas: '+b.rounds.map(function(r){return r.theme;}).join(' · ');}
+function blocksList(blocks){return '<ul class="blocks">'+blocks.map(function(b){var rn=roundsNote(b);return '<li><b>'+esc(blockTag(b))+'</b><span>'+esc(blockName(b))+' · '+esc(blockLine(b))+(rn?'<br><span class="small muted">'+esc(rn)+'</span>':'')+(b.note?'<br><span class="small muted">'+esc(b.note)+'</span>':'')+'</span></li>';}).join('')+'</ul>';}
 function sessCard(s,act,hero){
   return '<section class="card'+(hero?' hero':'')+'"><div class="row"><div class="grow"><div class="kick">'+esc(s.title)+'</div><h2>'+esc(s.name)+'</h2><p class="small muted">'+esc(s.sub)+'</p></div><span class="badge">'+estMin(s.blocks)+' min</span></div>'+
    blocksList(s.blocks)+'<button class="btn primary big" data-act="'+act+'">Empezar</button></section>';}
@@ -593,18 +695,47 @@ function levelCard(){var li=levelInfo(S.state.xp),pct=Math.round(li.cur/li.need*
 function fightCard(){var c=cfg();if(!c.fightDate)return '';var d=daysBetween(todayKey(),c.fightDate);if(d<0)return '';
   var w=S.state.weights.slice(-1)[0],kg=w&&c.targetKg?(w.kg-c.targetKg):null;
   return '<section class="card accent"><div class="row"><div class="grow"><div class="kick">Velada</div><h2>'+(d===0?'¡Hoy es el combate!':'Faltan '+d+' días')+'</h2></div></div>'+(kg!=null?'<p class="small">'+(kg>0?'Te quedan '+kg.toFixed(1).replace('.',',')+' kg para tu peso.':'Estás en tu peso.')+'</p>':'')+(d<=7&&d>0?'<button class="btn sm" data-act="go-semana" style="align-self:flex-start">Pasar a la semana de combate</button>':'')+'</section>';}
+/* ====== Gimnasio y carga de entrenamiento ====== */
+var RPE={facil:4,justa:6,fallo:8};
+function wLoad(w){return (w.mins||0)*(RPE[w.feel]||5)*(w.gym==='sparring'?1.2:1);}
+function loadAlert(){var now=Date.now(),rec=S.workouts.filter(function(w){return now-w.startedAt<30*3600e3&&now-w.startedAt>=0;});
+  var g=rec.filter(function(w){return w.src&&w.src.t==='gym'&&(w.feel==='fallo'||(w.gym==='sparring'&&(w.rounds>=4||w.feel==='justa')));})[0];
+  if(g)return {w:g,txt:(w0label(g))+(g.rounds?' · '+g.rounds+' asaltos':'')+' · '+FEEL[g.feel]};
+  var f=rec.filter(function(w){return w.feel==='fallo';})[0];if(f)return {w:f,txt:f.title+' · Al fallo'};return null;}
+function w0label(w){var d=dayKey(w.startedAt)===todayKey()?'Hoy':'Ayer';return d+': '+(w.gym==='sparring'?'sparring':w.gym==='tecnica'?'manoplas y técnica':w.gym==='fisico'?'preparación física':w.title);}
+function loadCard(){var a=loadAlert();if(!a)return '';var homeToday=S.workouts.some(function(w){return dayKey(w.startedAt)===todayKey()&&w!==a.w&&!(w.src&&w.src.t==='gym');});if(homeToday)return '';
+  return '<section class="card accent"><div class="kick">Carga</div><h3>Hoy toca técnica suave</h3><p class="small">'+esc(a.txt)+'. Si hoy aprietas en casa, llegas cargado al siguiente entreno duro. Mejor técnica suelta y recuperar.</p><div class="row wrap"><button class="btn sm primary" data-act="start-recup">Sesión de recuperación · '+estMin(RECUP.blocks)+' min</button></div><p class="small">Si te ves fuerte, puedes hacer tu sesión normal igualmente.</p></section>';}
+function weekStart(off){var now=new Date(),dow=(now.getDay()+6)%7;return new Date(now.getFullYear(),now.getMonth(),now.getDate()-dow-7*off).getTime();}
+function weekLoad(off){var s=weekStart(off),e=s+7*864e5;return Math.round(S.workouts.filter(function(w){return w.startedAt>=s&&w.startedAt<e;}).reduce(function(a,w){return a+wLoad(w);},0));}
+function loadSummary(){var cur=weekLoad(0),prev=[1,2,3].map(weekLoad).filter(function(x){return x>0;}),avg=prev.length?prev.reduce(function(a,b){return a+b;},0)/prev.length:0;
+  var msg=!avg?'Cuando lleves unas semanas, aquí verás si esta semana vas más cargado de lo normal.':cur>avg*1.3?'Vas bastante más cargado que las últimas semanas. Cuidado con sumar sparring duro y sesiones fuertes en casa.':cur<avg*.6?'Semana más ligera que de costumbre.':'Carga parecida a tus últimas semanas.';
+  return '<section class="card"><div class="row"><h3 class="grow">Carga semanal</h3><span class="badge">'+cur+'</span></div><p class="small muted">Minutos × dureza (Fácil 4, Justa 6, Al fallo 8), sumando casa y gimnasio'+(avg?'. Media de las semanas anteriores: '+Math.round(avg):'')+'.</p><p class="small">'+msg+'</p></section>';}
+var GYM={k:'sparring',n:6,min:90};var GFEEL=null;
+function openGym(){GFEEL=null;renderGym();}
+function renderGym(){var G=GYM;
+  sheet('<div class="row"><h2 class="grow">Entreno en el gimnasio</h2><button class="btn sm ghost" data-act="close" aria-label="Cerrar">✕</button></div>'+
+   '<div class="field"><span class="label">¿Qué has hecho?</span>'+chipsOf('data-gk',G.k,[['sparring','Sparring'],['tecnica','Manoplas y técnica'],['fisico','Preparación física']])+'</div>'+
+   '<div class="field"><span class="label">'+(G.k==='sparring'?'Asaltos de sparring':'Asaltos de boxeo')+': <b id="gr-n">'+G.n+'</b></span><input type="range" min="0" max="15" value="'+G.n+'" data-gr="n"></div>'+
+   '<div class="field"><span class="label">Duración: <b id="gr-min">'+G.min+'</b> min</span><input type="range" min="15" max="180" step="5" value="'+G.min+'" data-gr="min"></div>'+
+   '<div class="field"><span class="label">¿Cómo de duro?</span><div class="feel"><button class="btn" data-gfeel="facil" aria-pressed="'+(GFEEL==='facil')+'">Fácil</button><button class="btn" data-gfeel="justa" aria-pressed="'+(GFEEL==='justa')+'">Justa</button><button class="btn" data-gfeel="fallo" aria-pressed="'+(GFEEL==='fallo')+'">Al fallo</button></div><p class="small" id="gfeel-msg" role="alert"></p></div>'+
+   '<div class="field"><label class="label" for="gnote">Notas (opcional)</label><textarea class="input" id="gnote" placeholder="Con quién, qué te dijo el entrenador…"></textarea></div>'+
+   '<button class="btn primary big" data-act="gym-save">Guardar</button>');}
 function viewHoy(){
   var h='<header class="top"><p class="sub">'+esc(fdate(Date.now()))+'</p><h1>'+(cfg().name?'A por ello, '+esc(cfg().name):'Al rincón')+'</h1></header>';
   h+='<div class="week">'+weekDays().map(function(d){return '<div>'+d.l+'<i class="'+(d.on?'on ':'')+(d.today?'today':'')+'">'+(d.on?'✓':'')+'</i></div>';}).join('')+'</div>';
   var wk=weekDays().filter(function(d){return d.on;}).length;
   h+='<p class="small muted">'+wk+' de '+cfg().weekGoal+' sesiones esta semana · racha de '+streak()+' días</p>';
   h+=fightCard();
+  h+=loadCard();
   var ps=planSession();
   if(ps&&ps.finished)h+='<section class="card accent"><h3>Has terminado «'+esc(ps.p.name)+'»</h3><p class="small">'+(ps.p.next?'Siguiente paso: '+esc(progById(ps.p.next).name)+'.':'Elige otro programa en Planes.')+'</p>'+(ps.p.next?'<button class="btn sm primary" data-act="plan-start" data-id="'+ps.p.next+'" style="align-self:flex-start">Empezar '+esc(progById(ps.p.next).name)+'</button>':'')+'</section>';
   else if(ps)h+=sessCard(ps,'start-plan',true);
   h+=sessCard(miSesion(),'start-mi',!ps);
   var rs=retoSession();if(rs)h+=sessCard(rs,'start-reto',false);
+  h+='<button class="btn" data-act="gym-open">Apuntar entreno del gimnasio</button>';
   h+='<section class="card"><h3>Otras opciones</h3><div class="list">'+
+   '<button class="item" data-act="start-sprints"><div class="grow"><div class="t">Sprints de golpes</div><div class="d">3 bloques de 14 × 3" a tope / 10" · '+estMin(SPRINTS.blocks)+' min</div></div></button>'+
+   '<button class="item" data-tab="planes" data-pt="rival"><div class="grow"><div class="t">Rival del día</div><div class="d">Prepara el combate según su estilo</div></div></button>'+
    '<button class="item" data-tab="libre"><div class="grow"><div class="t">Entrenamiento libre</div><div class="d">Cronómetro de asaltos, intervalos, temporizador y tus sesiones</div></div></button>'+
    '<button class="item" data-tab="planes" data-pt="evo"><div class="grow"><div class="t">Rutinas EVO</div><div class="d">Se adaptan solas a tu nivel</div></div></button>'+
    (ps?'':'<button class="item" data-tab="planes" data-pt="prog"><div class="grow"><div class="t">Elegir un programa</div><div class="d">Recomendado: Preparación para competir</div></div></button>')+'</div></section>';
@@ -614,7 +745,7 @@ function viewHoy(){
 }
 function viewPlanes(){
   var t=S.ui.planTab,h='<header class="top"><h1>Planes</h1></header>';
-  h+='<div class="seg">'+[['prog','Programas'],['evo','EVO'],['reto','Retos']].map(function(x){return '<button data-pt="'+x[0]+'" aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
+  h+='<div class="seg">'+[['prog','Programas'],['evo','EVO'],['reto','Retos'],['rival','Rivales']].map(function(x){return '<button data-pt="'+x[0]+'" aria-pressed="'+(t===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
   if(t==='prog'){
     var pl=S.state.plan;
     h+='<p class="small muted">Sin días fijos: cada vez que entrenas, avanza a la siguiente sesión.</p><div class="list">';
@@ -626,6 +757,10 @@ function viewPlanes(){
     EVO.forEach(function(e){var st=evoState(e.id);
       h+='<button class="item" data-act="evo-open" data-id="'+e.id+'"><div class="grow"><div class="t">'+esc(e.name)+'</div><div class="d">'+esc(e.mat)+' · '+esc(e.adj)+'</div><div class="bar" style="margin-top:6px"><i style="width:'+Math.round((st.step+1)/EVO_STEPS*100)+'%"></i></div></div><span class="badge">'+(st.step+1)+'/'+EVO_STEPS+'</span></button>';});
     h+='</div>';
+  }else if(t==='rival'){
+    h+='<p class="small muted">Elige el estilo de tu próximo rival. Cada sesión trae su plan de combate y asaltos con tema para ensayarlo en sombra, saco y pera.</p><div class="list">';
+    RIVALES.forEach(function(v){h+='<button class="item" data-act="rival-open" data-id="'+v.id+'"><div class="grow"><div class="t">Contra un '+esc(v.name.toLowerCase())+'</div><div class="d">'+esc(v.plan[0])+'</div></div><span class="badge">'+estMin(v.blocks)+' min</span></button>';});
+    h+='</div>';
   }else{
     var r=S.state.reto;
     h+='<p class="small muted">21 días. Los días 7 y 14 son de descanso activo, el volumen sube cada semana y el día 21 es la prueba final. Si fallas un día, sigues donde lo dejaste.</p><div class="list">';
@@ -636,15 +771,19 @@ function viewPlanes(){
   return h;
 }
 function retoDesc(R){var b=R.d(1);return b.map(function(x){return x.k==='tarea'?(x.n>1?x.n+'×':'')+x.text:blockName(x)+' '+(x.n>1?x.n+'×':'')+dur(x.w);}).join(' · ');}
+function comboItem(c,n,extra){return '<div class="item"><div class="grow">'+(n?'<div class="t">'+esc(n)+'</div><div class="d num">'+esc(comboShow(c))+' · '+esc(comboNames(c))+'</div>':'<div class="t num">'+esc(comboShow(c))+'</div><div class="d">'+esc(comboNames(c))+'</div>')+'</div><button class="btn sm" data-act="combo-say" data-c="'+esc(c)+'" data-n="'+esc(n||'')+'" aria-label="Escuchar">▶</button>'+(extra||'')+'</div>';}
 function combosBody(){
-  var c=cfg(),own=S.state.combos||[];
-  var h='<p class="small muted">La app mezcla tus combos con los suyos y los aleatorios.</p>';
-  h+='<section class="card"><div class="row"><h3 class="grow">Mis combos</h3><button class="btn sm primary" data-act="combo-new">Añadir</button></div>';
-  h+=own.length?'<div class="list">'+own.map(function(x,i){return '<div class="item"><div class="grow"><div class="t num">'+esc(x)+'</div><div class="d">'+esc(comboNames(x))+'</div></div><button class="btn sm" data-act="combo-say" data-c="'+esc(x)+'" aria-label="Escuchar">▶</button><button class="btn sm danger" data-act="combo-del" data-i="'+i+'" aria-label="Borrar">✕</button></div>';}).join('')+'</div>':'<p class="small muted">Añade los combos que trabajas en el gimnasio y la app te los cantará.</p>';
-  h+='<label class="row small"><input type="checkbox" data-cfg="own"'+(c.own?' checked':'')+'> Usar mis combos en las sesiones</label></section>';
+  var c=cfg(),own=myCombos();
+  var h='<p class="small muted">La app mezcla tu repertorio, sus combos y los que genera con lógica de boxeo.</p>';
+  h+='<section class="card accent"><h3>La regla de la esquina</h3><p class="small">Hacia donde te mueves, carga esa mano. Si esquivas o ruedas a la izquierda, responde con la izquierda (gancho, uppercut). Si vas a la derecha, con la derecha (directo, gancho derecho). Y después de pegar, sal: no te quedes delante.</p></section>';
+  h+='<section class="card"><div class="row"><h3 class="grow">Mi repertorio</h3><button class="btn sm primary" data-act="combo-new">Añadir</button></div>';
+  h+=own.length?'<div class="list">'+own.map(function(x,i){return comboItem(x.c,x.n,'<button class="btn sm danger" data-act="combo-del" data-i="'+i+'" aria-label="Borrar">✕</button>');}).join('')+'</div>':'<p class="small muted">Añade los combos de tu gimnasio. Si les pones nombre, la voz dirá solo el nombre y tú los lanzas de memoria, como en la esquina.</p>';
+  h+='<label class="row small"><input type="checkbox" data-cfg="own"'+(c.own?' checked':'')+'> Usar mi repertorio en las sesiones</label></section>';
   h+='<section class="card"><h3>Prueba el cantador</h3><p class="small muted">Así suenan los combos con tus ajustes.</p><div class="pl-combo" id="demo"><div class="c">1-2-3</div><div class="n">jab, directo, gancho</div></div><button class="btn" data-act="combo-demo">Otro combo</button></section>';
-  h+='<section class="card"><h3>Golpes</h3><ul class="blocks">'+['1','2','3','4','5','6'].map(function(k){return '<li><b>'+k+'</b><span>'+esc(NAMES[k])+'</span></li>';}).join('')+'<li><b>b</b><span>al cuerpo (3b = gancho al cuerpo)</span></li>'+['E','R','Bl','Pa','Pv'].map(function(k){return '<li><b>'+k+'</b><span>'+esc(NAMES[k])+'</span></li>';}).join('')+'</ul></section>';
-  h+='<section class="card"><h3>Combos de la app</h3><div class="list">'+LIB.concat(DEF_LIB).filter(function(x){return punchCount(x)<=c.maxLen;}).map(function(x){return '<div class="item"><div class="grow"><div class="t num">'+esc(x)+'</div><div class="d">'+esc(comboNames(x))+'</div></div><button class="btn sm" data-act="combo-say" data-c="'+esc(x)+'" aria-label="Escuchar">▶</button></div>';}).join('')+'</div></section>';
+  h+='<section class="card"><div class="row"><h3 class="grow">Combos con nombre</h3></div><label class="row small"><input type="checkbox" data-cfg="useNames"'+(c.useNames?' checked':'')+'> Que la voz los cante por su nombre</label><div class="list">'+NAMED.filter(function(x){return punchCount(x.c)<=c.maxLen;}).map(function(x){return comboItem(x.c,x.n,'<button class="btn sm" data-act="combo-adopt" data-c="'+esc(x.c)+'" data-n="'+esc(x.n)+'" aria-label="Añadir a mi repertorio">+</button>');}).join('')+'</div></section>';
+  h+='<section class="card"><h3>Golpes y movimientos</h3><ul class="blocks">'+['1','2','3','4','5','6'].map(function(k){return '<li><b>'+k+'</b><span>'+esc(NAMES[k])+'</span></li>';}).join('')+'<li><b>b</b><span>al cuerpo (3b = gancho al cuerpo)</span></li>'+
+    [['Ed','Esquiva a la derecha, por fuera de su jab → directo'],['Ei','Esquiva a la izquierda, por fuera de su directo → gancho'],['Rd','Rueda a la derecha, bajo su gancho de izquierda → directo'],['Ri','Rueda a la izquierda, bajo su gancho de derecha → gancho'],['Bl','Bloquea o para y devuelve'],['Pa','Paso atrás y contra con el directo'],['Pv','Pivota sobre el pie adelantado'],['Sa','Sal en ángulo: paso lateral fuera de su línea']].map(function(k){return '<li><b>'+tokShort(k[0])+'</b><span>'+esc(k[1])+'</span></li>';}).join('')+'</ul></section>';
+  h+='<section class="card"><h3>Combos de la app</h3><div class="list">'+LIB.concat(DEF_LIB).filter(function(x){return punchCount(x)<=c.maxLen;}).map(function(x){return comboItem(x,'');}).join('')+'</div></section>';
   return h;
 }
 function chartLine(pts,h){if(pts.length<2)return '';var W=320,H=h||120,p=8,xs=pts.map(function(q){return q[0];}),ys=pts.map(function(q){return q[1];}),x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys)-.5,y1=Math.max.apply(0,ys)+.5;
@@ -662,6 +801,7 @@ function viewProgreso(){
     h+='<div class="stats"><div class="stat"><b class="num">'+T0.rounds+'</b><span>Asaltos</span></div><div class="stat"><b class="num">'+T0.mins+'</b><span>Minutos</span></div><div class="stat"><b class="num">'+streak()+'</b><span>Racha</span></div></div>';
     h+='<p class="small muted">La racha cuenta tus días de entreno sin parar más de 2 días seguidos.</p>';
     h+='<section class="card"><h3>Minutos por semana</h3>'+weekBars()+'</section>';
+    h+=loadSummary();
     h+=levelCard();
   }else if(t==='peso'){
     var c=cfg(),ws=S.state.weights.slice().sort(function(a,b){return a.d<b.d?-1:1;}),last=ws[ws.length-1];
@@ -685,7 +825,10 @@ function viewPerfil(){
    '<label class="row"><input type="checkbox" data-cfg="voice"'+(c.voice?' checked':'')+'> Voz activada</label>'+
    '<div class="field"><span class="label">Velocidad de la voz: <b id="vr">'+c.vrate.toFixed(2).replace('.',',')+'</b></span><input type="range" min="0.8" max="1.5" step="0.05" value="'+c.vrate+'" data-cfgr="vrate"></div>'+
    '<div class="field"><span class="label">Golpes máximos por combo: <b id="ml">'+c.maxLen+'</b></span><input type="range" min="2" max="8" step="1" value="'+c.maxLen+'" data-cfgr="maxLen"></div>'+
+   '<div class="field"><span class="label">Cómo te habla en el asalto</span>'+seg3('voiceMode',c.voiceMode,[['dictado','Dictado'],['mixto','Mixto'],['tema','Tema']])+'<span class="small muted">Dictado: te canta combos todo el asalto. Mixto: 20 s dictados y 20 s tuyos. Tema: te da el objetivo del asalto y te deja boxear.</span></div>'+
    '<div class="field"><span class="label">Combos</span>'+seg3('mix',c.mix,[['aleatorios','Aleatorios'],['mezcla','Mezcla'],['fijos','Fijos']])+'</div>'+
+   '<div class="field"><span class="label">Salir después de pegar</span>'+seg3('exits',c.exits,[['nunca','Nunca'],['aveces','A veces'],['siempre','Casi siempre']])+'</div>'+
+   '<label class="row"><input type="checkbox" data-cfg="corner"'+(c.corner?' checked':'')+'> Voz de esquina: consejo en el descanso y avisos durante el asalto</label>'+
    '<div class="field"><span class="label">Defensas en los combos</span>'+seg3('def',c.def,[['nunca','Nunca'],['aveces','A veces'],['siempre','Siempre']])+'</div>'+
    '<div class="field"><span class="label">Movimientos de pies</span>'+seg3('feet',c.feet,[['no','No'],['vez','De vez en cuando'],['si','Sí']])+'</div>'+
    '<div class="field"><span class="label">Ajuste de ritmo: <b id="ar">'+(S.state.adj.rate>=0?'+':'')+S.state.adj.rate+'</b> combos/min</span><input type="range" min="-6" max="10" step="1" value="'+S.state.adj.rate+'" data-act-range="adj"><span class="small muted">La app lo sube cuando marcas «Fácil» dos veces seguidas y lo baja con dos «Al fallo».</span></div>'+
@@ -735,6 +878,9 @@ function openProg(id){var p=progById(id),pl=S.state.plan,on=pl&&pl.id===id;
 function openEvo(id){var e=evoById(id),s=evoSession(id);
   sheet('<div class="row"><h2 class="grow">'+esc(e.name)+'</h2><button class="btn sm ghost" data-act="close" aria-label="Cerrar">✕</button></div><p class="small muted">'+esc(e.mat)+' · Ajusta: '+esc(e.adj)+'</p><div class="field"><span class="label">Peldaño</span><div class="chips">'+Array.apply(null,Array(EVO_STEPS)).map(function(_,i){return '<button class="chip" data-act="evo-step" data-id="'+id+'" data-s="'+i+'" aria-pressed="'+(evoState(id).step===i)+'">'+(i+1)+'</button>';}).join('')+'</div></div>'+
    '<section class="card"><div class="row"><h3 class="grow">'+esc(s.sub)+'</h3><span class="badge">'+estMin(s.blocks)+' min</span></div>'+blocksList(s.blocks)+'</section><button class="btn primary big" data-act="start-evo" data-id="'+id+'">Empezar</button>');}
+function openRival(id){var v=RIVALES.filter(function(x){return x.id===id;})[0];
+  sheet('<div class="row"><h2 class="grow">Contra un '+esc(v.name.toLowerCase())+'</h2><button class="btn sm ghost" data-act="close" aria-label="Cerrar">✕</button></div><section class="card accent"><div class="kick">Plan de combate</div><ul class="blocks">'+v.plan.map(function(x,i){return '<li><b>'+(i+1)+'</b><span>'+esc(x)+'</span></li>';}).join('')+'</ul></section>'+
+   '<section class="card"><div class="row"><h3 class="grow">Sesión</h3><span class="badge">'+estMin(v.blocks)+' min</span></div>'+blocksList(v.blocks)+'<p class="small muted">Cada asalto trae su tema: lo oirás al sonar la campana.</p></section><button class="btn primary big" data-act="start-rival" data-id="'+id+'">Empezar</button>');}
 function openReto(id){var R=retoById(id),r=S.state.reto,on=r&&r.id===id;
   var h='<div class="row"><h2 class="grow">'+esc(R.name)+'</h2><button class="btn sm ghost" data-act="close" aria-label="Cerrar">✕</button></div>';
   h+='<section class="card"><div class="kick">Semana 1</div>'+blocksList(R.d(1))+'</section>';
@@ -748,7 +894,7 @@ var RT_PRESETS=[
  {id:'saco9',name:'Saco 9 asaltos',k:'saco',n:9,w:180,r:60,combos:true,rate:12},
  {id:'pro',name:'Profesional 12',k:'saco',n:12,w:180,r:60,combos:false,rate:12},
  {id:'rapido',name:'Rápido 2\'',k:'saco',n:6,w:120,r:30,combos:true,rate:14}];
-var IV_PRESETS=[{id:'tabata',name:'Tabata 20/10',n:8,w:20,r:10},{id:'3030',name:'30/30',n:10,w:30,r:30},{id:'4020',name:'40/20',n:8,w:40,r:20},{id:'11',name:'1\'/1\'',n:10,w:60,r:60}];
+var IV_PRESETS=[{id:'tabata',name:'Tabata 20/10',n:8,w:20,r:10},{id:'3030',name:'30/30',n:10,w:30,r:30},{id:'4020',name:'40/20',n:8,w:40,r:20},{id:'11',name:'1\'/1\'',n:10,w:60,r:60},{id:'sprint',name:'Sprints 3"/10"',n:14,w:3,r:10}];
 var DEF_LIBRE={rt:{pid:'saco9',name:'Saco 9 asaltos',k:'saco',n:9,w:180,r:60,combos:true,rate:12,M:false},iv:{pid:'tabata',name:'Tabata 20/10',n:8,w:20,r:10,k:'saco'},tm:{min:10,k:'comba'}};
 function LB(){if(!S.state.libre)S.state.libre=clone(DEF_LIBRE);return S.state.libre;}
 function setLbl(id,t){var e=$(id);if(e)e.textContent=t;}
@@ -794,7 +940,7 @@ function openRt(){var R=LB().rt,my=S.state.presets||[];
 function openIv(){var I=LB().iv;
   sheet('<div class="row"><h2 class="grow">Intervalos</h2><button class="btn sm ghost" data-act="close" aria-label="Cerrar">✕</button></div>'+
    '<div class="field"><span class="label">Material</span>'+chipsOf('data-ik',I.k,[['saco','Saco'],['sombra','Sombra'],['comba','Comba'],['tarea','Ejercicios']])+'</div>'+
-   '<div class="field"><span class="label">Trabajo: <b id="iv-w">'+dur(I.w)+'</b></span><input type="range" min="5" max="180" step="5" value="'+I.w+'" data-ir="w"></div>'+
+   '<div class="field"><span class="label">Trabajo: <b id="iv-w">'+dur(I.w)+'</b></span><input type="range" min="3" max="180" step="1" value="'+I.w+'" data-ir="w"></div>'+
    '<div class="field"><span class="label">Descanso: <b id="iv-r">'+dur(I.r)+'</b></span><input type="range" min="5" max="180" step="5" value="'+I.r+'" data-ir="r"></div>'+
    '<div class="field"><span class="label">Rondas: <b id="iv-n">'+I.n+'</b></span><input type="range" min="1" max="30" value="'+I.n+'" data-ir="n"></div>'+
    '<button class="btn primary big" data-act="iv-start">Empezar</button>');}
@@ -846,48 +992,74 @@ function openWorkout(id){var w=S.workouts.filter(function(x){return x.id===id;})
    '<button class="btn danger" data-act="w-del" data-id="'+w.id+'">Borrar sesión</button>');}
 var NEWC=[];
 function openComboNew(){NEWC=[];renderComboNew();}
-function renderComboNew(){var c=NEWC.join('-');
-  sheet('<div class="row"><h2 class="grow">Nuevo combo</h2><button class="btn sm ghost" data-act="close" aria-label="Cerrar">✕</button></div><div class="pl-combo"><div class="c num">'+(c?esc(c):'—')+'</div><div class="n">'+(c?esc(comboNames(c)):'Toca los golpes en orden')+'</div></div>'+
+function renderComboNew(){var c=NEWC.join('-'),nm=(($('nc-name')||{}).value)||'';
+  sheet('<div class="row"><h2 class="grow">Nuevo combo</h2><button class="btn sm ghost" data-act="close" aria-label="Cerrar">✕</button></div><div class="pl-combo"><div class="c num">'+(c?esc(comboShow(c)):'—')+'</div><div class="n">'+(c?esc(comboNames(c)):'Toca los golpes y movimientos en orden')+'</div></div>'+
    '<div class="builder">'+['1','2','3','4','5','6'].map(function(k){return '<button class="btn" data-nc="'+k+'">'+k+'</button>';}).join('')+'</div>'+
-   '<div class="builder"><button class="btn" data-nc="b" style="grid-column:span 2">Al cuerpo</button>'+['E','R','Bl','Pa'].map(function(k){return '<button class="btn" data-nc="'+k+'" title="'+NAMES[k]+'">'+k+'</button>';}).join('')+'</div>'+
+   '<div class="builder"><button class="btn" data-nc="b" style="grid-column:span 2">Al cuerpo</button>'+['Ed','Ei','Rd','Ri'].map(function(k){return '<button class="btn" data-nc="'+k+'" title="'+NAMES[k]+'" aria-label="'+NAMES[k]+'">'+tokShort(k)+'</button>';}).join('')+'</div>'+
+   '<div class="builder">'+['Bl','Pa','Pv','Sa'].map(function(k){return '<button class="btn" data-nc="'+k+'" title="'+NAMES[k]+'" aria-label="'+NAMES[k]+'" style="grid-column:span '+(k==='Sa'?3:1)+'">'+(k==='Sa'?'Sal en ángulo':tokShort(k))+'</button>';}).join('')+'</div>'+
+   '<p class="small muted">ED/EI esquiva derecha/izquierda · RD/RI rueda derecha/izquierda · BL bloquea · PA paso atrás · PV pivota</p>'+
+   '<div class="field"><label class="label" for="nc-name">Nombre (opcional)</label><input class="input" id="nc-name" maxlength="28" value="'+esc(nm)+'" placeholder="p. ej. El de los martes"></div>'+
    '<div class="row"><button class="btn grow" data-nc="del">Borrar último</button><button class="btn grow" data-act="combo-say" data-c="'+esc(c)+'">Escuchar</button></div><button class="btn primary big" data-act="combo-save"'+(punchCount(c)<1?' disabled':'')+'>Guardar combo</button>');}
 
 /* ====== Reproductor ====== */
 var P=null;
 function startSession(s){
   unlockAudio();takeWake();
-  P={s:s,blocks:s.blocks,segs:buildSegs(s.blocks),i:0,t0:Date.now(),segStart:Date.now(),paused:false,pausedAt:0,startedAt:Date.now(),nextCue:0,cue:null,burstOn:false,lastBurst:-1,warned:false,lastSec:-1,doneRounds:0,stance:'ortodoxa',tempo:0,tempoNext:0,swNext:0,timer:null,itemIx:0};
+  P={s:s,blocks:s.blocks,segs:buildSegs(s.blocks),i:0,t0:Date.now(),segStart:Date.now(),paused:false,pausedAt:0,startedAt:Date.now(),nextCue:0,cue:null,burstOn:false,lastBurst:-1,warned:false,lastSec:-1,doneRounds:0,stance:'ortodoxa',tempo:0,tempoNext:0,swNext:0,timer:null,itemIx:0,eb:null,cornerNext:1e9,tipDone:false,tipLast:''};
   closeSheet();$('player').hidden=false;enterSeg();P.timer=setInterval(tick,200);renderPlayer();
 }
 function curSeg(){return P.segs[P.i];}
 function segElapsed(){return ((P.paused?P.pausedAt:Date.now())-P.segStart)/1000;}
-function enterSeg(){var g=curSeg();P.segStart=Date.now();P.warned=false;P.cue=null;P.burstOn=false;P.lastBurst=-1;P.lastSec=-1;
+/* Bloque efectivo de un asalto: el bloque más los ajustes propios de ese asalto (tema, modo, ritmo…) */
+function effBlock(b,i){if(!b)return b;var r=b.rounds&&b.rounds[(i-1)%b.rounds.length];return r?Object.assign({},b,r):b;}
+function isShort(b){return b&&(b.k==='intervalo'||b.k==='sprint');}
+function autoTheme(b){if(b.theme)return b.theme;if(b.mode==='contra')return 'Contraataque: defiende y responde';if(b.mode==='rival')return 'Defiende sus combos y contesta';if(b.mode==='defensa')return 'Defensa';if(b.mode==='pies')return 'Pies';
+  if(b.power)return 'Potencia: pocos golpes, todos fuertes, y fuera';if(b.body>=.3)return 'Cabeza y cuerpo';if(probDef(b)>.2)return 'Pega, defiende y vuelve';if(b.bursts)return 'Ritmo con ráfagas';if(b.k==='pera')return 'Precisión y ritmo';if(b.k==='sombra'&&b.M)return 'Velocidad con la guardia arriba';return 'Combina y sal en ángulo';}
+function voiceMode(b){return b.vm||(b.mode&&b.mode!=='combos'?'dictado':cfg().voiceMode||'mixto');}
+function talks(b){return b&&!isShort(b)&&b.mode!=='libre'&&b.mode!=='lista'&&b.k!=='comba'&&b.k!=='test';}
+function nextWorkSeg(){for(var j=P.i+1;j<P.segs.length;j++){var g=P.segs[j];if(g.type==='work'||g.type==='task')return g;}return null;}
+function cornerTip(nb){var t=pick(CORNER_TIPS.filter(function(x){return x!==P.tipLast;}));P.tipLast=t;return t;}
+function enterSeg(){var g=curSeg();P.segStart=Date.now();P.warned=false;P.cue=null;P.burstOn=false;P.lastBurst=-1;P.lastSec=-1;P.tipDone=false;P.eb=null;P.cornerNext=1e9;
   if(!g)return finishSession(false);
   var b=g.b!=null?P.blocks[g.b]:null;
-  if(g.type==='work'){if(b.k==='intervalo')beep(990,.35);else bell(1);P.nextCue=2.5;P.tempo=0;P.tempoNext=b&&b.tempo?20+rnd()*15:1e9;P.swNext=b&&b.sw?b.sw:1e9;
-    if(b.mode==='lista'&&b.items){P.cue={c:'',n:b.items[(g.i-1)%b.items.length]};say(P.cue.n);P.nextCue=1e9;}
-    else if(b.k==='comba'&&!b.bursts){P.cue={c:'Comba',n:blockName(b)};P.nextCue=1e9;}
+  if(g.type==='work'){var eb=P.eb=effBlock(b,g.i);
+    if(isShort(b))beep(990,b.k==='sprint'?.2:.35);else bell(1);
+    P.nextCue=2.5;P.tempo=0;P.tempoNext=eb.tempo?20+rnd()*15:1e9;P.swNext=eb.sw?eb.sw:1e9;P.mixFree=false;
+    if(cfg().corner&&talks(eb)&&g.dur>=90)P.cornerNext=30+rnd()*20;
+    if(eb.mode==='lista'&&eb.items){P.cue={c:'',n:eb.items[(g.i-1)%eb.items.length]};say(P.cue.n);P.nextCue=1e9;}
+    else if(b.k==='comba'&&!eb.bursts){P.cue={c:'Comba',n:blockName(b)};P.nextCue=1e9;}
+    else if(b.k==='sprint'){P.cue={c:'¡A TOPE!',n:'Sprint '+g.i+' de '+g.n,burst:true};P.nextCue=1e9;}
     else if(b.k==='intervalo'){P.cue={c:'¡DALE!',n:'Ronda '+g.i+' de '+g.n,burst:true};P.nextCue=1e9;}
-    else if(b.mode==='libre'||b.k==='test'){P.cue={c:b.k==='test'?'¡A tope!':'Libre',n:b.k==='test'?'Cuenta tus golpes':'Trabaja a tu ritmo'};if(b.k==='test')say('¡A tope!',true);P.nextCue=1e9;}
+    else if(eb.mode==='libre'||b.k==='test'){P.cue={c:b.k==='test'?'¡A tope!':'Libre',n:b.k==='test'?'Cuenta tus golpes':(eb.theme||'Trabaja a tu ritmo')};say(b.k==='test'?'¡A tope!':(eb.theme?'Tema: '+eb.theme:''),true);P.nextCue=1e9;}
+    else{var vm=voiceMode(eb),th=autoTheme(eb);
+      if(vm!=='dictado'||eb.theme){P.cue={c:'TEMA',n:th};say((g.n>1?'Asalto '+g.i+'. ':'')+th,true);P.nextCue=vm==='tema'?1e9:4.5;}
+      if(vm==='tema')P.themeNext=35+rnd()*10;}
   }else if(g.type==='task'){bell(1);say(b.text+(g.n>1?', serie '+g.i+' de '+g.n:''),true);}
-  else if(g.type==='rest'){var pw=P.i>0&&P.segs[P.i-1];if(pw&&pw.type==='work'){if(P.blocks[pw.b].k==='intervalo')beep(440,.6);else bell(3);}var nb=P.blocks[g.next],ni=nextWorkLabel();if(!(b&&b.k==='intervalo'&&g.dur<20))say(g.between?'Descanso. Siguiente: '+blockName(nb):'Descanso',true);}
+  else if(g.type==='rest'){var pw=P.i>0&&P.segs[P.i-1];if(pw&&pw.type==='work'){if(isShort(P.blocks[pw.b]))beep(440,.6);else bell(3);}var nb=P.blocks[g.next];
+    if(!(isShort(b)&&g.dur<20))say(g.between?'Descanso. Siguiente: '+blockName(nb):'Descanso',true);
+    P.cue=null;}
   else if(g.type==='prep'){say('Prepárate. '+blockName(P.blocks[0]),true);}
   renderPlayer();
 }
-function nextWorkLabel(){for(var j=P.i+1;j<P.segs.length;j++){var g=P.segs[j];if(g.type==='work'||g.type==='task'){var b=P.blocks[g.b];return blockName(b)+(g.n>1?' · '+(g.type==='task'?'serie ':'asalto ')+g.i+'/'+g.n:'');}}return 'Fin de la sesión';}
+function nextWorkLabel(){var g=nextWorkSeg();if(!g)return 'Fin de la sesión';var b=P.blocks[g.b];return blockName(b)+(g.n>1&&!isShort(b)?' · '+(g.type==='task'?'serie ':'asalto ')+g.i+'/'+g.n:'');}
 function boxRound(g){return g&&g.type==='work'&&/^(sombra|saco|pera|test)$/.test(P.blocks[g.b].k);}
 function nextSeg(){var g=curSeg();if(boxRound(g))P.doneRounds++;P.i++;if(P.i>=P.segs.length)return finishSession(false);enterSeg();}
 function tick(){if(!P||P.paused)return;var g=curSeg();if(!g)return;if(g.type==='task')return;var el=segElapsed(),left=g.dur-el,b=g.b!=null?P.blocks[g.b]:null;
   var sec=Math.ceil(left);
-  if(g.type!=='work'&&sec<=3&&sec>=1&&sec!==P.lastSec){beep(sec===1?990:660,.12);}
-  if(g.type==='work'&&b.k!=='intervalo'&&cfg().warn10&&g.dur>=40&&left<=10&&!P.warned){P.warned=true;clap();}
+  if(g.type!=='work'&&sec<=3&&sec>=1&&sec!==P.lastSec&&!(b&&b.k==='sprint'&&g.dur<=10&&sec>1)){beep(sec===1?990:660,.12);}
+  if(g.type==='work'&&!isShort(b)&&cfg().warn10&&g.dur>=40&&left<=10&&!P.warned){P.warned=true;clap();if(cfg().corner&&talks(P.eb))setTimeout(function(){if(P&&!P.paused)say('¡Termina fuerte!');},700);}
   P.lastSec=sec;
-  if(g.type==='work'&&b)cueTick(b,el,left);
+  if(g.type==='work'&&b)cueTick(P.eb||b,el,left,g);
+  if(g.type==='rest'&&cfg().corner&&!P.tipDone&&g.dur>=25&&el>=Math.min(12,g.dur-12)){P.tipDone=true;var ng=nextWorkSeg(),nb=ng&&effBlock(P.blocks[ng.b],ng.i),tip=cornerTip(nb),th=nb&&talks(nb)&&(nb.theme||voiceMode(nb)!=='dictado')?autoTheme(nb):'';
+    P.cue={c:'ESQUINA',n:(th?'Próximo: '+th+'. ':'')+tip};say((th?'Próximo asalto: '+th+'. ':'')+tip,true);paintCue();}
   if(left<=0){nextSeg();return;}
   paintClock();
 }
-function cueTick(b,el,left){
+function speakCombo(o){var txt=o.n&&cfg().useNames?o.n:comboNames(o.c);return txt;}
+function cueTick(b,el,left,g){
   var rate=effRate(b);
+  /* Avisos de esquina: más a menudo al final del asalto */
+  if(el>=P.cornerNext&&left>4){var late=left<60;P.cornerNext=el+(late?14+rnd()*10:35+rnd()*20);var sh=pick(CORNER_SHOUTS.filter(function(x){return x!==P.lastShout;}));P.lastShout=sh;P.cue={c:sh.replace(/[¡!]/g,'').toUpperCase(),n:'Esquina',burst:true};say(sh,true);P.nextCue=Math.max(P.nextCue,el+2.5);paintCue();return;}
   /* Ráfagas: [cada, dura, palabra, desfase] */
   if(b.bursts){var e=b.bursts[0],d=b.bursts[1],w=b.bursts[2]||'¡Ráfaga!',off=b.bursts[3]||20;
     if(el>=off&&left>3){var k=Math.floor((el-off)/e),inB=(el-off)-k*e<d;
@@ -896,30 +1068,38 @@ function cueTick(b,el,left){
       if(P.burstOn)return;}}
   if(b.sw&&el>=P.swNext&&left>4){P.swNext+=b.sw;P.stance=P.stance==='ortodoxa'?'zurda':'ortodoxa';P.cue={c:'CAMBIA',n:'Guardia '+P.stance,burst:true};say('Cambia de guardia',true);P.nextCue=el+2.5;paintCue();return;}
   if(b.tempo&&el>=P.tempoNext&&left>8){P.tempo=P.tempo>0?-1:1;P.tempoNext=el+18+rnd()*14;P.cue={c:P.tempo>0?'SUBE':'CONTROLA',n:P.tempo>0?'Sube el ritmo':'Baja y respira'};say(P.tempo>0?'Sube el ritmo':'Controla',true);P.nextCue=el+3;paintCue();return;}
+  var vm=voiceMode(b);
+  /* Modo tema: la voz te deja boxear; solo recuerda el tema de vez en cuando */
+  if(vm==='tema'&&b.mode!=='rival'&&b.mode!=='contra'&&b.mode!=='defensa'&&b.mode!=='pies'){if(el>=P.themeNext&&left>6){P.themeNext=el+35+rnd()*15;var th=autoTheme(b);P.cue={c:'TEMA',n:th};say(th,true);paintCue();}return;}
+  /* Modo mixto: 20 s dictados y 20 s tuyos */
+  if(vm==='mixto'&&(!b.mode||b.mode==='combos')&&el>4){var ph=Math.floor((el-4)/20)%2===1;
+    if(ph!==P.mixFree){P.mixFree=ph;if(ph){P.cue={c:'TUYO',n:autoTheme(b)};say('¡Tuyo!',true);paintCue();return;}else P.nextCue=el+.5;}
+    if(ph)return;}
   if(el<P.nextCue||left<1.5)return;
   var c,txt,show;
-  if(b.mode==='defensa'){var dd=pick(['E','R','Bl','Pa','E','R']);if(b.mix&&rnd()<b.mix){c=dd+'-'+nextCombo(Object.assign({},b,{maxLen:2,def:0,feet:0}));}else c=dd;txt=comboNames(c);P.nextCue=el+(b.every||5);}
-  else if(b.mode==='pies'){var f=pick(['Adelante','Atrás','Lateral izquierda','Lateral derecha','Pivota','Entra con 1-2','Sal con un paso atrás']);c=f;txt=f;show={c:f.toUpperCase(),n:'Desplazamiento'};P.nextCue=el+(b.every||6);}
-  else if(b.mode==='contra'){var df=pick(['E','R','Bl','Pa']),resp=nextCombo(Object.assign({},b,{maxLen:Math.min(3,b.maxLen||3),def:0,feet:0}));c=df+'-'+resp;txt=tokName(df)+'... '+comboNames(resp);P.nextCue=el+(b.every||5);}
-  else{if(!rate)return;c=nextCombo(b);txt=comboNames(c);if(b.power)txt='Fuerte, '+txt;P.nextCue=el+60/rate*(P.tempo>0?.8:P.tempo<0?1.25:1);}
-  P.cue=show||{c:c,n:txt};say(txt);paintCue();
+  if(b.mode==='defensa'){var dd=pick(['Ed','Ei','Rd','Ri','Bl','Pa']);c=b.mix&&rnd()<b.mix?counterCombo(b,dd):dd;txt=comboNames(c);P.nextCue=el+(b.every||5);}
+  else if(b.mode==='pies'){var f=pick(['Adelante','Atrás','Lateral izquierda','Lateral derecha','Pivota','Entra con uno-dos','Sal en ángulo']);txt=f;show={c:f.toUpperCase(),n:'Desplazamiento'};P.nextCue=el+(b.every||6);}
+  else if(b.mode==='contra'){c=counterCombo(b);var tt=toks(c);txt=tokName(tt[0])+'... '+tt.slice(1).map(tokName).join(', ');P.nextCue=el+(b.every||5);}
+  else if(b.mode==='rival'){var rd=rivalDrill(b);txt='Te tira: '+comboNames(rd.rival);var at=toks(rd.answer),ad=at.filter(isDef),ac=at.filter(function(x){return !isDef(x);});show={c:comboShow(rd.rival),n:'Tú: '+ad.map(tokName).join(', ')+' → '+ac.map(tokName).join(', '),rival:true};P.nextCue=el+(b.every||6);}
+  else{if(!rate)return;var o=nextComboObj(b);c=o.c;txt=speakCombo(o);if(b.power)txt='Fuerte: '+txt;show={c:comboShow(c),n:(o.n?o.n+' · ':'')+comboNames(c)};P.nextCue=el+60/rate*(P.tempo>0?.8:P.tempo<0?1.25:1);}
+  P.cue=show||{c:comboShow(c),n:txt};say(txt);paintCue();
 }
 function paintClock(){var g=curSeg(),el=$('pl-clock');if(!el||!g)return;el.textContent=g.type==='task'?'—':mmss(g.dur-segElapsed());var pr=$('pl-prog');if(pr)pr.style.width=progressPct()+'%';var tot=$('pl-tot');if(tot)tot.textContent=mmss((Date.now()-P.startedAt)/1000);}
-function paintCue(){var el=$('pl-cue');if(!el)return;var c=P.cue;el.className='pl-combo'+(c&&c.burst?' burst':'');el.innerHTML=c?'<div class="c num">'+esc(c.c)+'</div><div class="n">'+esc(c.n)+'</div>':'<div class="n">'+esc(cueIdle())+'</div>';}
+function paintCue(){var el=$('pl-cue');if(!el)return;var c=P.cue;el.className='pl-combo'+(c&&c.burst?' burst':'');el.innerHTML=c?(c.rival?'<div class="n" style="color:var(--accent)">Rival</div>':'')+'<div class="c num">'+esc(c.c)+'</div><div class="n">'+esc(c.n)+'</div>':'<div class="n">'+esc(cueIdle())+'</div>';}
 function cueIdle(){var g=curSeg();if(!g)return '';if(g.type==='rest'){var b=P.blocks[g.b];return b.restNote||'Respira por la nariz y suelta los hombros';}if(g.type==='prep')return 'Ponte en guardia';return 'Escucha el combo';}
 function progressPct(){var tot=0,done=0;P.segs.forEach(function(g,j){var d=g.type==='task'?45:g.dur;tot+=d;if(j<P.i)done+=d;else if(j===P.i&&g.type!=='task')done+=Math.min(d,segElapsed());});return Math.round(done/tot*100);}
 function renderPlayer(){
   var g=curSeg();if(!g)return;var b=g.b!=null?P.blocks[g.b]:P.blocks[0],pl=$('player');
   pl.className=g.type==='rest'?'rest':g.type==='prep'?'prep':'';
-  var phase=g.type==='work'?(b.k==='test'?'¡A TOPE!':'¡BOXEA!'):g.type==='task'?'Ejercicio':g.type==='rest'?'Descanso':'Prepárate';
+  var phase=g.type==='work'?(b.k==='test'||b.k==='sprint'?'¡A TOPE!':'¡BOXEA!'):g.type==='task'?'Ejercicio':g.type==='rest'?'Descanso':'Prepárate';
   var what=g.type==='rest'||g.type==='prep'?(g.type==='prep'?blockName(P.blocks[0]):'Siguiente: '+nextWorkLabel()):blockName(b);
-  var rnd2=g.type==='work'?'Asalto '+g.i+'/'+g.n:g.type==='task'?'Serie '+g.i+'/'+g.n:'';
+  var rnd2=g.type==='work'?(b.k==='sprint'?'Sprint ':b.k==='intervalo'?'Ronda ':'Asalto ')+g.i+'/'+g.n:g.type==='task'?'Serie '+g.i+'/'+g.n:'';
   var h='<div class="pl-top"><span class="what">'+esc(what)+'</span><span class="rnd">'+esc(rnd2)+'</span></div><div class="pl-prog"><i id="pl-prog" style="width:'+progressPct()+'%"></i></div>';
   h+='<div class="pl-phase">'+phase+'</div>';
   if(g.type==='task'){h+='<div class="pl-combo"><div class="c">'+esc(b.text)+'</div><div class="n">'+esc(b.note||'Toca «Hecho» al terminar')+'</div></div>';}
   else{h+='<div class="pl-clock num" id="pl-clock">'+mmss(g.dur-segElapsed())+'</div><div class="pl-combo" id="pl-cue"></div>';}
   h+='<div class="pl-info"><div>Tiempo<b class="num" id="pl-tot">'+mmss((Date.now()-P.startedAt)/1000)+'</b></div><div>Pulsaciones<b>— lpm</b><span class="small">Sin pulsómetro</span></div></div>';
-  if(b&&b.note&&g.type==='work')h+='<p class="pl-next">'+esc(b.note)+'</p>';
+  var eb0=g.type==='work'?effBlock(b,g.i):null;if(eb0&&(eb0.note||eb0.theme)&&g.type==='work')h+='<p class="pl-next">'+esc(eb0.theme?'Tema: '+eb0.theme+(eb0.note?' · '+eb0.note:''):eb0.note)+'</p>';
   if(g.type==='rest')h+='<p class="pl-next">'+esc(blockLine(P.blocks[g.next]))+'</p>';
   h+='<div class="pl-btns">';
   if(g.type==='task')h+='<button class="btn primary wide" data-pl="done">Hecho</button>';
@@ -983,6 +1163,8 @@ document.addEventListener('click',function(e){
   var t=e.target.closest('button,[data-act],label');if(!t)return;
   var pl=t.getAttribute('data-pl');if(pl){playerAction(pl);return;}
   var swa=t.getAttribute('data-sw');if(swa){swAction(swa);return;}
+  var gk=t.getAttribute('data-gk');if(gk){GYM.k=gk;renderGym();return;}
+  var gf=t.getAttribute('data-gfeel');if(gf){GFEEL=gf;t.parentNode.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b===t));});var gm2=$('gfeel-msg');if(gm2)gm2.textContent='';return;}
   var lt=t.getAttribute('data-lt');if(lt){S.ui.libTab=lt;route();return;}
   var L0=S.state?LB():null,R0=L0&&L0.rt,I0=L0&&L0.iv;
   var rtp=t.getAttribute('data-rtp');if(rtp){var pr=RT_PRESETS.concat(S.state.presets||[]).filter(function(x){return x.id===rtp;})[0];if(pr){L0.rt={pid:pr.id,name:pr.name,k:pr.k,n:pr.n,w:pr.w,r:pr.r,combos:pr.combos,rate:pr.rate,M:!!pr.M};saveState();route();}return;}
@@ -1004,7 +1186,7 @@ document.addEventListener('click',function(e){
   var gt=t.getAttribute('data-gt');if(gt){S.ui.progTab=gt;route();return;}
   var cv=t.getAttribute('data-cfgv');if(cv){var v=t.getAttribute('data-v');setCfg(cv,v);t.parentNode.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b===t));});return;}
   var fl=t.getAttribute('data-feel');if(fl){PICKED=fl;t.parentNode.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b===t));});var fm=$('feel-msg');if(fm)fm.textContent='';return;}
-  var nc=t.getAttribute('data-nc');if(nc){if(nc==='del')NEWC.pop();else if(nc==='b'){var lst=NEWC[NEWC.length-1];if(lst&&/^[2-6]$/.test(lst))NEWC[NEWC.length-1]=lst+'b';}else if(NEWC.length<10)NEWC.push(nc);renderComboNew();return;}
+  var nc=t.getAttribute('data-nc');if(nc){if(nc==='del')NEWC.pop();else if(nc==='b'){var lst=NEWC[NEWC.length-1];if(lst&&/^[2-6]$/.test(lst))NEWC[NEWC.length-1]=lst+'b';}else if(NEWC.length<12)NEWC.push(nc);renderComboNew();return;}
   var a=t.getAttribute('data-act');if(!a)return;var id=t.getAttribute('data-id');
   if(a.indexOf('login-')===0&&a!=='login-open'){loginAction(a);return;}
   switch(a){
@@ -1014,6 +1196,14 @@ document.addEventListener('click',function(e){
     case 'start-reto':var rs=retoSession();if(rs)startSession(rs);break;
     case 'start-evo':startSession(evoSession(id));break;
     case 'rt-edit':openRt();break;
+    case 'start-recup':startSession({src:{t:'libre',id:'recup'},title:'Recuperación',name:RECUP.name,sub:'',blocks:RECUP.blocks});break;
+    case 'start-sprints':startSession({src:{t:'libre',id:'sprints'},title:'Sprints de golpes',name:'Sprints de golpes',sub:'',blocks:SPRINTS.blocks});break;
+    case 'rival-open':openRival(id);break;
+    case 'start-rival':var vv=RIVALES.filter(function(x){return x.id===id;})[0];startSession({src:{t:'rival',id:id},title:'Rival del día',name:'Contra un '+vv.name.toLowerCase(),sub:'',blocks:vv.blocks});break;
+    case 'gym-open':openGym();break;
+    case 'gym-save':if(!GFEEL){var gm=$('gfeel-msg');gm.style.color='var(--danger)';gm.textContent='Marca lo duro que fue: con eso ajusto tu sesión en casa.';break;}
+      var gw={id:uid('w-'),startedAt:Date.now(),mins:GYM.min,rounds:GYM.n,title:'Gimnasio · '+({sparring:'Sparring',tecnica:'Manoplas y técnica',fisico:'Preparación física'}[GYM.k]),src:{t:'gym'},gym:GYM.k,feel:GFEEL,note:(($('gnote')||{}).value||'').trim()};
+      S.workouts.unshift(gw);Store.save(gw.id,gw);S.state.xp+=xpFor({rounds:gw.rounds,mins:Math.min(gw.mins,90)},GFEEL);saveState();closeSheet();route();toast('Entreno del gimnasio guardado');break;
     case 'rt-start':var RR=LB().rt;startSession({src:{t:'libre'},title:'Cronómetro de asaltos',name:RR.name||'Personalizado',sub:'',blocks:rtBlocks(RR)});break;
     case 'rt-save':var nm=(($('rt-name')||{}).value||'').trim();if(!nm){toast('Ponle un nombre al preajuste');break;}var R1=LB().rt,np={id:uid('u-'),name:nm.slice(0,24),k:R1.k,n:R1.n,w:R1.w,r:R1.r,combos:R1.combos,rate:R1.rate,M:R1.M};S.state.presets=(S.state.presets||[]).concat([np]).slice(-8);R1.pid=np.id;R1.name=np.name;saveState();closeSheet();route();toast('Preajuste guardado');break;
     case 'iv-edit':openIv();break;
@@ -1039,10 +1229,11 @@ document.addEventListener('click',function(e){
     case 'reto-start':S.state.reto={id:id,day:1,startedAt:Date.now()};saveState();closeSheet();S.ui.tab='hoy';route();toast('Reto empezado. ¡21 días!');break;
     case 'reto-stop':S.state.reto=null;saveState();closeSheet();route();break;
     case 'combo-new':openComboNew();break;
-    case 'combo-save':var c=NEWC.join('-');if(punchCount(c)>=1){S.state.combos.push(c);saveState();closeSheet();route();toast('Combo guardado');}break;
+    case 'combo-save':var c=NEWC.join('-');if(punchCount(c)>=1){S.state.combos.push({c:c,n:(($('nc-name')||{}).value||'').trim().slice(0,28)});saveState();closeSheet();route();toast('Combo guardado');}break;
+    case 'combo-adopt':var ac0=t.getAttribute('data-c');if(!myCombos().some(function(x){return x.c===ac0;})){S.state.combos.push({c:ac0,n:t.getAttribute('data-n')||''});saveState();route();toast('Añadido a tu repertorio');}else toast('Ya está en tu repertorio');break;
     case 'combo-del':S.state.combos.splice(+t.getAttribute('data-i'),1);saveState();route();break;
-    case 'combo-say':var cc=t.getAttribute('data-c');if(cc){unlockAudio();say(comboNames(cc),true);}break;
-    case 'combo-demo':case 'combo-demo-say':unlockAudio();var d=nextCombo({rate:12});var dm=$('demo');if(dm)dm.innerHTML='<div class="c num">'+esc(d)+'</div><div class="n">'+esc(comboNames(d))+'</div>';say(comboNames(d),true);break;
+    case 'combo-say':var cc=t.getAttribute('data-c'),cn=t.getAttribute('data-n');if(cc){unlockAudio();say(cn&&cfg().useNames?cn:comboNames(cc),true);}break;
+    case 'combo-demo':case 'combo-demo-say':unlockAudio();var d0=nextComboObj({rate:12}),d=d0.c;var dm=$('demo');if(dm)dm.innerHTML=(d0.n?'<div class="n">'+esc(d0.n)+'</div>':'')+'<div class="c num">'+esc(comboShow(d))+'</div><div class="n">'+esc(comboNames(d))+'</div>';say(d0.n&&cfg().useNames?d0.n:comboNames(d),true);break;
     case 'kg-add':var kv=parseFloat(String(($('kg')||{}).value).replace(',','.'));if(!(kv>=30&&kv<=200)){var km=$('kg-msg');km.style.color='var(--danger)';km.textContent='Escribe tu peso en kg, por ejemplo 72,5.';break;}
       S.state.weights=S.state.weights.filter(function(w){return w.d!==todayKey();});S.state.weights.push({d:todayKey(),kg:Math.round(kv*10)/10});saveState();route();toast('Peso guardado');break;
     case 'kg-del':var dk=t.getAttribute('data-d');S.state.weights=S.state.weights.filter(function(w){return w.d!==dk;});saveState();route();break;
@@ -1068,6 +1259,7 @@ document.addEventListener('input',function(e){var t=e.target;
   if(t.getAttribute('data-act-range')==='adj'){S.state.adj.rate=+t.value;saveState();$('ar').textContent=(t.value>=0?'+':'')+t.value;return;}
   var rr=t.getAttribute('data-rr');if(rr){var R2=LB().rt;R2[rr]=+t.value;if(rr==='n'){R2.pid=null;R2.name='Personalizado';}setLbl('rt-'+rr,t.value);saveState();return;}
   var ir=t.getAttribute('data-ir');if(ir){var I2=LB().iv;I2[ir]=+t.value;I2.pid=null;I2.name='Personalizado';setLbl('iv-'+ir,ir==='n'?t.value:dur(+t.value));saveState();return;}
+  var gr=t.getAttribute('data-gr');if(gr){GYM[gr]=+t.value;setLbl('gr-'+gr,t.value);return;}
   var tmr=t.getAttribute('data-tmr');if(tmr){LB().tm.min=+t.value;setLbl('tm-min',t.value+' minutos');saveState();return;}
   var ba=t.getAttribute('data-ba');if(ba){BLD.add[ba]=+t.value;setLbl('ba-'+ba,ba==='rate'&&!+t.value?'sin combos':t.value);return;}
 });
@@ -1086,7 +1278,7 @@ function boot(){
     route();
   }).catch(function(e){$('main').innerHTML='<div class="card"><h3>No se pudo iniciar</h3><p class="muted">'+esc(e&&e.message||e)+'</p></div>';});
 }
-window.__CP={S:S,buildSegs:buildSegs,nextCombo:nextCombo,genCombo:genCombo,estMin:estMin};
+window.__CP={S:S,buildSegs:buildSegs,nextCombo:nextCombo,genCombo:genCombo,estMin:estMin,counterCombo:counterCombo,rivalDrill:rivalDrill,normCombo:normCombo};
 boot();
 })();
 </script>
