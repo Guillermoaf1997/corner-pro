@@ -375,7 +375,7 @@ var NAMES={'1':'jab','2':'directo','3':'crochet','4':'crochet derecho','5':'ganc
   E:'esquiva',R:'rueda'};
 var SHORT={Ed:'ED',Ei:'EI',Rd:'RD',Ri:'RI',Bl:'BL',Pa:'PA',Pv:'PV',Sa:'SAL'};
 /* Número con el que se canta y se ve cada golpe. Se ajusta a como numera tu entrenador. */
-var NUMS={'1':'1','2':'2','3':'3','4':'4','5':'5','6':'6'};
+var NUMS={'1':'1','2':'2','3':'3','4':'6','5':'5','6':'4'};  /* Numeración de tu entrenador: 4 = gancho de derecha, 6 = crochet de derecha */
 var NUM_WORDS={'0':'cero','1':'uno','2':'dos','3':'tres','4':'cuatro','5':'cinco','6':'seis','7':'siete','8':'ocho','9':'nueve','10':'diez','11':'once','12':'doce'};
 /* Qué contraataque deja cargado cada defensa */
 var COUNTER={Ed:['2','2','4','2-3'],Ei:['3','3','3b','5','3-2'],Rd:['2','2','4','2-3'],Ri:['3','3','3b','3-2'],Pa:['2','1-2','2-3'],Bl:['2','3-2','2-3']};
@@ -790,7 +790,7 @@ function combosBody(){
   h+='<label class="row small"><input type="checkbox" data-cfg="own"'+(c.own?' checked':'')+'> Usar mi repertorio en las sesiones</label></section>';
   h+='<section class="card"><h3>Prueba el cantador</h3><p class="small muted">Así suenan los combos con tus ajustes.</p><div class="pl-combo" id="demo"><div class="c">1-2-3</div><div class="n">jab, directo, crochet</div></div><button class="btn" data-act="combo-demo">Otro combo</button></section>';
   h+='<section class="card"><div class="row"><h3 class="grow">Combos con nombre</h3></div><label class="row small"><input type="checkbox" data-cfg="useNames"'+(c.useNames?' checked':'')+'> Que la voz los cante por su nombre</label><div class="list">'+NAMED.filter(function(x){return punchCount(x.c)<=c.maxLen;}).map(function(x){return comboItem(x.c,x.n,'<button class="btn sm" data-act="combo-adopt" data-c="'+esc(x.c)+'" data-n="'+esc(x.n)+'" aria-label="Añadir a mi repertorio">+</button>');}).join('')+'</div></section>';
-  h+='<section class="card"><h3>Golpes y movimientos</h3><ul class="blocks">'+['1','2','3','4','5','6'].map(function(k){return '<li><b>'+esc(NUMS[k]||k)+'</b><span>'+esc(NAMES[k])+'</span></li>';}).join('')+'<li><b>b</b><span>al cuerpo (3b = crochet al cuerpo)</span></li>'+
+  h+='<section class="card"><h3>Golpes y movimientos</h3><ul class="blocks">'+['1','2','3','4','5','6'].map(function(d){var k=Object.keys(NUMS).filter(function(x){return NUMS[x]===d;})[0]||d;return '<li><b>'+d+'</b><span>'+esc(NAMES[k])+'</span></li>';}).join('')+'<li><b>b</b><span>al cuerpo (3b = crochet al cuerpo)</span></li>'+
     [['Ed','Esquiva a la derecha, por fuera de su jab → directo'],['Ei','Esquiva a la izquierda, por fuera de su directo → crochet'],['Rd','Rueda a la derecha, bajo su crochet de izquierda → directo'],['Ri','Rueda a la izquierda, bajo su crochet de derecha → crochet'],['Bl','Bloquea o para y devuelve'],['Pa','Paso atrás y contra con el directo'],['Pv','Pivota sobre el pie adelantado'],['Sa','Sal en ángulo: paso lateral fuera de su línea']].map(function(k){return '<li><b>'+tokShort(k[0])+'</b><span>'+esc(k[1])+'</span></li>';}).join('')+'</ul></section>';
   h+='<section class="card"><h3>Combos de la app</h3><div class="list">'+LIB.concat(DEF_LIB).filter(function(x){return punchCount(x)<=c.maxLen;}).map(function(x){return comboItem(x,'');}).join('')+'</div></section>';
   return h;
@@ -1004,7 +1004,7 @@ var NEWC=[];
 function openComboNew(){NEWC=[];renderComboNew();}
 function renderComboNew(){var c=NEWC.join('-'),nm=(($('nc-name')||{}).value)||'';
   sheet('<div class="row"><h2 class="grow">Nuevo combo</h2><button class="btn sm ghost" data-act="close" aria-label="Cerrar">✕</button></div><div class="pl-combo"><div class="c num">'+(c?esc(comboShow(c)):'—')+'</div><div class="n">'+(c?esc(comboNames(c)):'Toca los golpes y movimientos en orden')+'</div></div>'+
-   '<div class="builder">'+['1','2','3','4','5','6'].map(function(k){return '<button class="btn" data-nc="'+k+'">'+k+'</button>';}).join('')+'</div>'+
+   '<div class="builder">'+['1','2','3','4','5','6'].map(function(d){var k=Object.keys(NUMS).filter(function(x){return NUMS[x]===d;})[0]||d;return '<button class="btn" data-nc="'+k+'" title="'+esc(NAMES[k])+'" aria-label="'+esc(d+': '+NAMES[k])+'">'+d+'</button>';}).join('')+'</div>'+
    '<div class="builder"><button class="btn" data-nc="b" style="grid-column:span 2">Al cuerpo</button>'+['Ed','Ei','Rd','Ri'].map(function(k){return '<button class="btn" data-nc="'+k+'" title="'+NAMES[k]+'" aria-label="'+NAMES[k]+'">'+tokShort(k)+'</button>';}).join('')+'</div>'+
    '<div class="builder">'+['Bl','Pa','Pv','Sa'].map(function(k){return '<button class="btn" data-nc="'+k+'" title="'+NAMES[k]+'" aria-label="'+NAMES[k]+'" style="grid-column:span '+(k==='Sa'?3:1)+'">'+(k==='Sa'?'Sal en ángulo':tokShort(k))+'</button>';}).join('')+'</div>'+
    '<p class="small muted">ED/EI esquiva derecha/izquierda · RD/RI rueda derecha/izquierda · BL bloquea · PA paso atrás · PV pivota</p>'+
