@@ -145,6 +145,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .builder{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .builder button{min-height:48px;padding:0}
 svg.chart{width:100%;height:auto;display:block}
+details.coach{border-top:1px solid var(--line);padding:4px 0}
+details.coach summary{display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;font-family:var(--font-label);text-transform:uppercase;letter-spacing:.05em;list-style:none}
+details.coach summary::-webkit-details-marker{display:none}
+details.coach summary::after{content:'+';font-size:1.3rem;color:var(--accent)}
+details.coach[open] summary::after{content:'–'}
+.coach-it{align-items:flex-start}.coach-it p{margin:6px 0 0;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -396,6 +402,111 @@ var RIVAL_DEF={'1':['Ed','Bl','Pa'],'2':['Ei','Bl','Pa'],'3':['Rd'],'4':['Ri','B
 var CORNER_TIPS=['Barbilla abajo y manos a la cara.','Después de pegar, sal en ángulo.','Más jab: el jab lo abre todo.','Suelta el aire con cada golpe.','Golpea al cuerpo y la cabeza caerá.','Gira el pie de atrás en el directo.','Mueve la cabeza después de cada combinación.','Relaja los hombros: la velocidad sale de soltar.','No te quedes en la misma línea.','Termina cada combinación con la guardia arriba.'];
 var CORNER_SHOUTS=['¡Manos arriba!','¡Barbilla abajo!','¡Mueve la cabeza!','¡Respira!','¡Pies vivos!','¡Jab!','¡Sal en ángulo!','¡Al cuerpo!'];
 
+/* ====== Combos de tu entrenador (100). Numeración interna de la app: el 4 del entrenador (gancho de derecha) es el 6 interno y su 6 (crochet de derecha) es el 4 interno ====== */
+var COACH_CATS=["Fundamentales y distancia larga", "Trabajo al cuerpo y cambio de niveles", "Defensa y contragolpe", "Corta distancia", "Presión avanzada y finalización", "Dobles con la misma mano / ritmo y engaño", "Entradas explosivas sin jab", "Defensa doble y contragolpe avanzado", "Demolición al cuerpo", "Ráfagas de campeonato / alto volumen"];
+var COACH=[
+ {id:1,cat:0,dif:"P",c:"1-1-2",e:"El primer jab mide la distancia y obliga al rival a reaccionar; el segundo jab cierra el espacio y le nubla la visión justo antes de descargar el directo rotando cadera y pie trasero con máxima potencia."},
+ {id:2,cat:0,dif:"P",c:"1-2-3",e:"El 1-2 obliga al oponente a cerrar los guantes por el centro para proteger su rostro, dejando los laterales expuestos para que el crochet izquierdo entre limpio a la mandíbula o sien."},
+ {id:3,cat:0,dif:"P",c:"1-2-1-2",e:"Presión lineal pura. Avanza con pasos cortos acompañando cada golpe para mantener el equilibrio, obligando al rival a retroceder en línea recta hacia las cuerdas sin darle tiempo a contragolpear."},
+ {id:4,cat:0,dif:"P",c:"1-1-2-3",e:"El doble jab rompe el ritmo defensivo de rivales que esperan un 1-2 tradicional. Al desplazar su guardia con los dos primeros toques, el directo y el crochet izquierdo entran con mayor limpieza."},
+ {id:5,cat:0,dif:"P",c:"1-2-3-2",e:"Tras el clásico 1-2-3, el rival suele desplazar su guardia hacia el lateral para bloquear el crochet izquierdo; ese movimiento abre de nuevo el carril central para rematar con un segundo directo seco."},
+ {id:6,cat:0,dif:"I",c:"1-4",e:"Lanzas un jab rápido para fijar la atención del rival y provocar que baje ligeramente su mano adelantada, momento que aprovechas para lanzar el crochet derecho por encima de su jab."},
+ {id:7,cat:0,dif:"I",c:"2-3-2",e:"Entrada explosiva sin jab previo para sorprender. Úsala cuando detectes que el rival deja caer su mano izquierda; el directo abre camino, el crochet gira su rostro y el último directo finaliza."},
+ {id:8,cat:0,dif:"I",c:"1-2-5",e:"Los dos rectos iniciales fuerzan al oponente a subir la guardia y juntar los antebrazos arriba, dejando un hueco inferior por el que entra el gancho izquierdo directo al mentón."},
+ {id:9,cat:0,dif:"I",c:"1-2-6",e:"Ideal contra boxeadores que inclinan la cabeza hacia adelante o abajo para absorber el 1-2. Recoge tu derecha rápidamente y súbela en forma de gancho derecho justo al centro de su guardia."},
+ {id:10,cat:0,dif:"P",c:"1-1-1-2",e:"Varía la intensidad de los tres jabs (suave, suave, fuerte) para desconectar el timing del rival. Cuando se acostumbra al ritmo ligero y baja la alerta, conectas el tercer jab pesado seguido del directo."},
+ {id:11,cat:1,dif:"P",c:"1-2b",e:"El jab arriba hace que el rival suba las manos y la mirada. Inmediatamente flexionas las rodillas para bajar tu centro de gravedad y lanzas el directo recto al plexo solar protegiendo tu cabeza con el hombro."},
+ {id:12,cat:1,dif:"P",c:"1b-2",e:"Flexiona las piernas para conectar un jab rápido al estómago. Por reflejo, el rival bajará los codos para proteger el abdomen, momento exacto para subir el directo limpio al mentón."},
+ {id:13,cat:1,dif:"P",c:"1-2-3b",e:"El 1-2 distrae arriba y carga naturalmente tu peso sobre la pierna delantera. Aprovecha esa inercia para girar la cadera y hundir el crochet izquierdo en la zona del hígado."},
+ {id:14,cat:1,dif:"I",c:"1-2-3b-3",e:"Tras distraer arriba con 1-2, conectas el crochet al hígado. Sin perder el impulso de la cadera, recargas brevemente y subes el mismo crochet izquierdo a la cabeza cuando el rival baje su codo derecho."},
+ {id:15,cat:1,dif:"I",c:"1-2b-3",e:"Fijas arriba con el jab, bajas las piernas para clavar el directo al cuerpo y utilizas el rebote elástico de tu cadera y piernas para explotar hacia arriba con el crochet izquierdo."},
+ {id:16,cat:1,dif:"I",c:"1-4b-3",e:"El jab ocupa su guardia frontal. Das un pequeño paso lateral hacia afuera para clavar el crochet derecho a las costillas flotantes y rematas de vuelta arriba con el crochet izquierdo a la sien."},
+ {id:17,cat:1,dif:"I",c:"1b-3",e:"Un toque rápido con el jab al abdomen para forzar una reacción hacia abajo, seguido de un salto explosivo de cadera para conectar el crochet izquierdo con la misma mano a la mandíbula."},
+ {id:18,cat:1,dif:"I",c:"2b-3-2",e:"Entras sorpresivamente bajando el nivel con un directo directo al plexo. Aprovechas la apertura de su guardia superior para encadenar un crochet izquierdo y rematar con otro directo arriba."},
+ {id:19,cat:1,dif:"I",c:"1-2-5b-4",e:"El 1-2 levanta su guardia; el gancho izquierdo al estómago le saca el aire y lo dobla hacia adelante, dejándolo a merced del crochet derecho arriba."},
+ {id:20,cat:1,dif:"I",c:"1-2-3b-6",e:"Tras el 1-2, el crochet al hígado obliga al rival a encogerse y bajar la cabeza. En ese preciso instante, subes el gancho derecho por el centro para interceptar su mentón."},
+ {id:21,cat:2,dif:"P",c:"1-2-Ed-2",e:"Lanzas el 1-2 y, en lugar de quedarte estático, esquivas lateralmente hacia tu derecha para evadir su jab de respuesta; esa misma rotación carga tu pierna trasera para contragolpear con el directo."},
+ {id:22,cat:2,dif:"P",c:"1-2-Ri-3",e:"Muchos rivales responden al 1-2 con un crochet izquierdo. Haz un péndulo pasando por debajo de su golpe y usa la subida de tus piernas para descargar tu propio crochet izquierdo."},
+ {id:23,cat:2,dif:"P",c:"Ed-2-3",e:"Esquivas el jab rival por fuera (hacia tu derecha), acortando la distancia al mismo tiempo. Desde ahí entras con un directo limpio por encima de su hombro y cierras con el crochet izquierdo."},
+ {id:24,cat:2,dif:"I",c:"Ei-3b-3",e:"Esquivas el directo del rival desplazando tu cabeza hacia tu izquierda. Esa postura deja todo tu peso cargado en la pierna delantera, ideal para destrozar el hígado y subir inmediatamente a la cabeza."},
+ {id:25,cat:2,dif:"I",c:"Rd-4-3-2",e:"Pasas por debajo de un volado o crochet amplio del rival con un péndulo fluido. Al incorporarte por su flanco, descargas el crochet derecho seguido de un 3-2 rápido antes de que recupere su guardia."},
+ {id:26,cat:2,dif:"I",c:"1-Ed-6-3",e:"Usas el jab como cebo para provocar su contragolpe recto. Esquivas hacia tu derecha cargando la cadera, subes con el gancho derecho y rematas con el crochet izquierdo."},
+ {id:27,cat:2,dif:"I",c:"1-2-3-Rd-2",e:"Tras lanzar el 1-2-3, el rival suele responder con un golpe circular. El péndulo te saca de la línea de fuego y te posiciona perfectamente para salir con un directo recto y potente."},
+ {id:28,cat:2,dif:"I",c:"Ei-5-2",e:"Esquivas un golpe recto hacia tu izquierda (por dentro o por fuera según su guardia), acortando distancia para clavar un gancho izquierdo corto y rematar de inmediato con el directo."},
+ {id:29,cat:2,dif:"A",c:"1-2-Ei-3b-4",e:"Atacas arriba, esquivas la contra hacia tu izquierda, bajas inmediatamente al hígado aprovechando la carga de peso y rematas arriba con el crochet derecho."},
+ {id:30,cat:2,dif:"I",c:"Rd-2b-3",e:"Haces un péndulo profundo pasando por debajo de su ataque. Manteniendo el nivel bajo, clavas el directo al estómago y aprovechas el impulso ascendente para conectar el crochet izquierdo arriba."},
+ {id:31,cat:3,dif:"P",c:"6-3",e:"Combinación letal en la corta. El gancho derecho rompe la guardia por el centro y levanta la barbilla del oponente, dejándolo completamente expuesto para el crochet izquierdo."},
+ {id:32,cat:3,dif:"P",c:"5-4",e:"El equivalente inverso. El gancho izquierdo corto entra por el hueco entre sus codos para desestabilizar su guardia alta, seguido de un crochet derecho rápido por fuera."},
+ {id:33,cat:3,dif:"I",c:"3b-6",e:"Un crochet pesado al hígado hace que el rival baje la cabeza y los hombros por instinto de protección, metiendo su mentón directamente en la trayectoria de tu gancho derecho."},
+ {id:34,cat:3,dif:"I",c:"4b-5",e:"Golpeas las costillas flotantes con el crochet derecho para obligarlo a cerrar su lado izquierdo, abriendo el carril central para el gancho izquierdo corto."},
+ {id:35,cat:3,dif:"P",c:"3-4-3",e:"Ráfaga corta de crochets alternos manteniendo los codos cerrados y girando los hombros rápido. Ideal para ahogar al rival contra las cuerdas y no dejarlo pensar."},
+ {id:36,cat:3,dif:"I",c:"6-5-4",e:"Doble gancho por el centro para abrir una guardia muy cerrada tipo concha. Una vez que sus guantes se separan o suben demasiado, el crochet derecho entra limpio por el costado."},
+ {id:37,cat:3,dif:"I",c:"5b-6-3",e:"Clavas el gancho izquierdo en la boca del estómago para frenar su avance, subes inmediatamente con el gancho derecho al mentón y rematas con el crochet izquierdo."},
+ {id:38,cat:3,dif:"I",c:"3b-4b-3-4",e:"Ataque sostenido en corta distancia. Dos crochets pesados a ambos flancos del cuerpo para bajar sus brazos, seguidos sin pausa por dos crochets arriba manteniendo la rotación de cadera."},
+ {id:39,cat:3,dif:"I",c:"6-3b-3",e:"El gancho derecho obliga al rival a proteger el centro de su rostro, dejando el hígado libre para el 3(C), que luego repites hacia arriba aprovechando la bajada de su codo."},
+ {id:40,cat:3,dif:"I",c:"5-2-3",e:"En distancia media-corta, lanzas un gancho izquierdo rápido para levantar su cabeza, acortas el recorrido del directo para conectar en seco y cierras con el crochet izquierdo."},
+ {id:41,cat:4,dif:"I",c:"1-2-3-6-3",e:"Cinco golpes fluidos que alternan rectos, crochets y ganchos. Úsalo cuando tengas al rival tocado o contra las cuerdas para saturar su defensa sin darle margen de recuperación."},
+ {id:42,cat:4,dif:"A",c:"1-1b-2-3b-2",e:"Cambio constante de niveles (arriba, abajo, arriba, abajo, arriba). Obliga al sistema nervioso del rival a ajustar la guardia en cada golpe hasta que inevitablemente falla un bloqueo."},
+ {id:43,cat:4,dif:"A",c:"1-2-Rd-4b-3-2",e:"Atacas arriba para provocar su contraataque circular, pasas por debajo con el péndulo, castigas las costillas con derecha y rematas arriba con 3-2."},
+ {id:44,cat:4,dif:"A",c:"2-3b-6-3",e:"Inicio explosivo sin jab para acortar distancia de golpe. El directo entra fuerte, bajas al hígado, levantas su cabeza con el gancho derecho y cierras con el crochet izquierdo."},
+ {id:45,cat:4,dif:"A",c:"1-Ed-2b-3-4",e:"Fintas o tocas con el jab, esquivas su respuesta hacia afuera, clavas el directo al plexo y subes con ambos crochets arriba mientras el rival intenta recomponer su postura."},
+ {id:46,cat:4,dif:"A",c:"1-2-3-Ed-6-3",e:"Descargas volumen inicial con 1-2-3, haces un slip rápido para evitar su respuesta de emergencia y rematas con la combinación de poder en corta (gancho derecho y crochet izquierdo)."},
+ {id:47,cat:4,dif:"A",c:"1b-2-3-Rd-6",e:"Entras abajo con jab al cuerpo, subes rápido con 2-3, haces péndulo para esquivar su crochet de respuesta y subes desde las piernas con un gancho derecho demoledor."},
+ {id:48,cat:4,dif:"I",c:"3-2-3b-2",e:"Empiezas con el crochet izquierdo para romper el patrón habitual del jab, sigues con directo, bajas al hígado para hundir su guardia y cierras con un último directo arriba."},
+ {id:49,cat:4,dif:"A",c:"1-2-5-4-3",e:"Abres con rectos para fijar al rival, rompes su guardia por el centro con el gancho izquierdo y descargas ambos crochets seguidos aprovechando que su cabeza quedó levantada."},
+ {id:50,cat:4,dif:"A",c:"1-2-3b-4b-5-2",e:"Combinación completa de campeonato: distraes arriba con 1-2, castigas ambos flancos abajo, levantas su rostro con el gancho izquierdo y rematas con el directo trasero."},
+ {id:51,cat:5,dif:"I",c:"1-3",e:"Lanzas un jab rápido y, en lugar de recoger la mano completamente al mentón, la dejas a medio camino para girar la cadera y sorprender con un crochet izquierdo inmediato."},
+ {id:52,cat:5,dif:"I",c:"1-3b",e:"El jab a la cara hace que el rival suba su mano derecha para bloquear o desviar; en ese instante bajas el nivel y clavas el crochet al hígado con la misma mano izquierda."},
+ {id:53,cat:5,dif:"I",c:"3-3b",e:"El primer crochet izquierdo arriba obliga al oponente a subir el brazo derecho para cubrir la sien; recargas rápidamente la cadera y bajas el segundo crochet directo al hígado."},
+ {id:54,cat:5,dif:"I",c:"3b-3-2",e:"Doble crochet izquierdo (hígado-cabeza) que desplaza la atención del rival hacia su lado derecho, dejando el carril central completamente abierto para rematar con el directo."},
+ {id:55,cat:5,dif:"I",c:"2-4",e:"Conectas el directo recto y, si el rival se cubre por el centro o se desplaza hacia tu izquierda, recoges ligeramente el brazo derecho para rodear su guardia con un crochet derecho."},
+ {id:56,cat:5,dif:"I",c:"6-2",e:"Lanzas un gancho derecho corto para levantar la barbilla del oponente, recoges el hombro derecho un instante y descargas el directo recto aprovechando que perdió su base."},
+ {id:57,cat:5,dif:"A",c:"1-5-3",e:"Tres ángulos distintos con la mano adelantada: jab recto para medir, gancho izquierdo por dentro de la guardia y crochet izquierdo por fuera. Desorienta por completo al rival."},
+ {id:58,cat:5,dif:"I",c:"2b-2",e:"Bajas las piernas para clavar el directo al estómago. Cuando el rival baje las manos para cubrir el abdomen, subes explosivamente y repites el directo a la cabeza."},
+ {id:59,cat:5,dif:"I",c:"4b-4",e:"Crochet derecho pesado a las costillas flotantes; sin cambiar de mano, rebotas con las piernas hacia arriba para conectar un segundo crochet derecho a la sien."},
+ {id:60,cat:5,dif:"P",c:"1-1b-1",e:"Triple jab cambiando niveles (cabeza, cuerpo, cabeza). Excelente herramienta de control para mantener al rival adivinando y preparar un golpe de poder posterior."},
+ {id:61,cat:6,dif:"P",c:"2-3",e:"Entrada directa con el directo para romper la distancia cuando el rival se confía, seguida inmediatamente por el crochet izquierdo aprovechando la transferencia de peso."},
+ {id:62,cat:6,dif:"P",c:"3-2",e:"Empiezas con un crochet izquierdo adelantado de adelante para sorprender por fuera de su visión periférica y rematas de inmediato con el directo por el centro."},
+ {id:63,cat:6,dif:"I",c:"4-3-2",e:"Entras lanzando un crochet derecho largo (tipo volado) por encima de su jab, cerrando la distancia para encadenar el crochet izquierdo y rematar con el directo."},
+ {id:64,cat:6,dif:"I",c:"5-2",e:"Un gancho izquierdo sorpresivo desde distancia media cuando el rival inclina el torso hacia adelante, seguido de un directo inmediato antes de que recupere el equilibrio."},
+ {id:65,cat:6,dif:"I",c:"6-3-2",e:"Entrada agresiva con gancho derecho al centro de la guardia, crochet izquierdo para girar su rostro y directo final aprovechando toda la rotación del cuerpo."},
+ {id:66,cat:6,dif:"I",c:"2-5-2",e:"El primer directo obliga al rival a cerrar la guardia frontal; el gancho izquierdo entra por debajo para abrirla y el segundo directo entra limpio por el medio."},
+ {id:67,cat:6,dif:"I",c:"3-6-3",e:"Abres con crochet izquierdo para desestabilizarlo lateralmente, metes el gancho derecho por el hueco central y cierras con otro crochet izquierdo contundente."},
+ {id:68,cat:6,dif:"I",c:"2-3-4",e:"Tras conectar el directo y el crochet izquierdo, en lugar de repetir otro golpe recto, cierras con un crochet derecho pesado por fuera de su guardia izquierda."},
+ {id:69,cat:6,dif:"I",c:"4b-3-2",e:"Bajas ligeramente para entrar directo a las costillas con el crochet derecho; cuando el rival baje los brazos, subes rápidamente con crochet izquierdo y directo."},
+ {id:70,cat:6,dif:"I",c:"5b-4-3",e:"Entras en distancia media-corta clavando el gancho izquierdo en el estómago para frenarlo, y descargas inmediatamente ambos crochets arriba."},
+ {id:71,cat:7,dif:"I",c:"Ei-Ed-2-3",e:"Esquivas el 1-2 completo del rival (primero hacia un lado y luego hacia el otro). Al esquivar el segundo golpe quedas cargado para entrar con directo y crochet izquierdo."},
+ {id:72,cat:7,dif:"A",c:"Ei-Rd-4-3",e:"Esquivas su jab con un slip y pasas por debajo de su crochet siguiente con un péndulo. Sales por el flanco cargando el crochet derecho y cierras con el crochet izquierdo."},
+ {id:73,cat:7,dif:"I",c:"Rd-Ri-3-2",e:"Doble péndulo continuo para evadir una ráfaga de dos crochets circulares. Aprovechas la inercia del segundo roll para salir explotando con crochet izquierdo y directo."},
+ {id:74,cat:7,dif:"I",c:"1-Ei-Ed-2",e:"Lanzas el jab para provocar el 1-2 del rival, lo esquivas limpio con doble movimiento de cintura y respondes con un directo seco justo cuando él queda desbalanceado."},
+ {id:75,cat:7,dif:"I",c:"Ed-6-3-2",e:"Esquivas su ataque hacia tu derecha cargando todo el peso en la pierna trasera. Desde ahí subes con gancho derecho, crochet izquierdo y rematas con directo."},
+ {id:76,cat:7,dif:"A",c:"1-2-Ei-Rd-6",e:"Atacas con 1-2, esquivas su contra recta con slip, pasas por debajo de su crochet de seguimiento con roll y subes con un gancho derecho demoledor."},
+ {id:77,cat:7,dif:"A",c:"Ri-3b-6-3",e:"Pasas por debajo de su golpe circular y, aún en nivel bajo, clavas el crochet al hígado. Aprovechas que se dobla para subir el gancho derecho y cerrar con crochet izquierdo."},
+ {id:78,cat:7,dif:"I",c:"Ed-2b-3-Ri",e:"Esquivas, golpeas abajo con directo al cuerpo y arriba con crochet izquierdo, y terminas el combo con un péndulo defensivo para no quedarte nunca en la línea de fuego."},
+ {id:79,cat:7,dif:"A",c:"1-2-3-Ei-Ed-4",e:"Descargas 1-2-3, evades su contragolpe doble de dos golpes rectos con doble slip y rematas por fuera con un crochet derecho pesado."},
+ {id:80,cat:7,dif:"A",c:"Ri-5-2-3",e:"Péndulo profundo para entrar en la corta distancia. Al subir, metes el gancho izquierdo por dentro de su guardia y rematas rápidamente con directo y crochet izquierdo."},
+ {id:81,cat:8,dif:"I",c:"1-2b-3b",e:"El jab distrae arriba; inmediatamente bajas el centro de gravedad para conectar un directo al plexo seguido de un crochet al hígado. Castigo doble muy efectivo."},
+ {id:82,cat:8,dif:"P",c:"3b-4b",e:"Combinación corta y pesada en distancia cerrada. Golpeas el hígado con izquierda y rotas la cadera al instante para golpear las costillas flotantes con derecha."},
+ {id:83,cat:8,dif:"I",c:"1-2-3b-4b",e:"Fijas su guardia arriba con el 1-2 clásico y bajas para descargar ambos crochets al cuerpo, quitándole el aire y minando su resistencia asalto tras asalto."},
+ {id:84,cat:8,dif:"I",c:"6b-3b",e:"En corta distancia, clavas un gancho derecho corto en la boca del estómago para abrir sus codos y rematas de inmediato con el crochet izquierdo al hígado."},
+ {id:85,cat:8,dif:"I",c:"5b-4b-3",e:"Gancho izquierdo al estómago y crochet derecho a las costillas para obligar al rival a bajar toda su guardia, momento exacto para subir el crochet izquierdo al mentón."},
+ {id:86,cat:8,dif:"I",c:"1b-2b-3",e:"Doble golpe recto al abdomen (jab y directo abajo) que desploma su guardia superior, dejando la mandíbula completamente libre para el crochet izquierdo."},
+ {id:87,cat:8,dif:"I",c:"2b-3b-6",e:"Recto al plexo y crochet al hígado para doblar al rival hacia adelante; cuando su cabeza caiga por el dolor, lo recibes con el gancho derecho."},
+ {id:88,cat:8,dif:"I",c:"3b-2b-3",e:"Atacas el hígado con crochet izquierdo, clavas un directo corto al estómago para mantenerlo encogido y subes explosivamente con el crochet izquierdo arriba."},
+ {id:89,cat:8,dif:"A",c:"1-4b-5b-4",e:"Jab distractor arriba, doble golpe al cuerpo por dentro (crochet derecho y gancho izquierdo) y remate final arriba con crochet derecho a la sien."},
+ {id:90,cat:8,dif:"A",c:"3b-4b-5b-6",e:"Tres golpes demoledores abajo (hígado, costillas y plexo) que colapsan la postura del oponente, seguidos de un gancho derecho ascendente al mentón."},
+ {id:91,cat:9,dif:"I",c:"1-2-3-2-3",e:"Cinco golpes clásicos de presión continua. Mantén el ritmo constante y los pasos cortos hacia adelante para arrollar a un rival atrapado contra las cuerdas."},
+ {id:92,cat:9,dif:"A",c:"1-1-2-3b-4-3",e:"Doble jab y directo para cerrar distancia, bajada al hígado para romper su postura y cierre agresivo con ambos crochets arriba."},
+ {id:93,cat:9,dif:"A",c:"1-2-3-4-3-2",e:"Combinación de seis golpes alternando manos a máxima velocidad. Ideal para los últimos diez segundos del asalto para impresionar a los jueces y abrumar al rival."},
+ {id:94,cat:9,dif:"A",c:"1-2-5-2-3b-3",e:"Abres con rectos, metes gancho izquierdo por el centro, repites directo y cierras con el letal doble crochet izquierdo abajo-arriba."},
+ {id:95,cat:9,dif:"A",c:"2-3-6-3-2",e:"Ráfaga explosiva sin jab, pura potencia en distancia media. Cada golpe aprovecha la rotación contraria del anterior para generar un flujo continuo de impacto."},
+ {id:96,cat:9,dif:"A",c:"1-Ed-2-3-Rd-4-3",e:"Boxeo de élite: atacas, integras esquiva lateral, respondes con 2-3, pasas por debajo de su reacción con péndulo y lanzas una segunda oleada con 6-3."},
+ {id:97,cat:9,dif:"A",c:"1-2-3b-6-3-2",e:"Distraes arriba con 1-2, tocas el hígado para bajar su cabeza, la levantas con el gancho derecho y rematas con crochet izquierdo y directo."},
+ {id:98,cat:9,dif:"A",c:"1b-2-3-4b-5-2",e:"Tres cambios de nivel en seis golpes (abajo, arriba, arriba, abajo, arriba, arriba). Prácticamente imposible de leer para un rival cansado."},
+ {id:99,cat:9,dif:"A",c:"3-4-3b-4b-6-3",e:"Asalto total en corta distancia: dos crochets arriba para fijar la guardia, dos crochets abajo para doblarlo y cierre brutal con gancho derecho y crochet izquierdo."},
+ {id:100,cat:9,dif:"A",c:"1-2-3-Rd-2b-3b-6-3",e:"El combo definitivo: entrada clásica arriba, péndulo defensivo para anular la contra, demolición doble al cuerpo (plexo e hígado) y finalización arriba con gancho y crochet."}
+];
+
 </script>
 <script>
 (function(){
@@ -498,7 +609,7 @@ var Store={
 };
 
 /* ====== Estado ====== */
-var DEFCFG={guard:'orto',maxLen:5,ritmo:3,voice:true,vrate:1.05,def:'aveces',feet:'vez',mix:'mezcla',exits:'aveces',useNames:true,sayNumbers:true,paceV:0,voiceMode:'mixto',corner:true,warn10:true,bell:true,own:true,fightDate:'',targetKg:null,weekGoal:4,name:''};
+var DEFCFG={guard:'orto',maxLen:5,ritmo:3,voice:true,vrate:1.05,def:'aveces',feet:'vez',mix:'mezcla',exits:'aveces',useNames:true,sayNumbers:true,coach:true,paceV:0,voiceMode:'mixto',corner:true,warn10:true,bell:true,own:true,fightDate:'',targetKg:null,weekGoal:4,name:''};
 var S={state:null,workouts:[],ui:{tab:'hoy',planTab:'prog',progTab:'resumen'}};
 function newState(){return {v:1,cfg:clone(DEFCFG),adj:{rate:DEFCFG.ritmo-5},feelHist:[],xp:0,plan:null,evo:{},reto:null,retosDone:[],combos:[],weights:[],presets:[],mySessions:[],libre:null,updatedAt:0};}
 function sanitize(st){var d=newState();for(var k in d)if(st[k]===undefined)st[k]=d[k];for(var c in DEFCFG)if(st.cfg[c]===undefined)st.cfg[c]=DEFCFG[c];
@@ -533,7 +644,7 @@ function normCombo(c){var t=toks(c);return t.map(function(x,i){if(x!=='E'&&x!=='
 function probDef(b){if(b.def!=null)return b.def;return {nunca:0,aveces:.15,siempre:.35}[cfg().def]||0;}
 function probFeet(b){if(b.feet!=null)return b.feet;return {no:0,vez:.08,si:.25}[cfg().feet]||0;}
 function probExit(b){if(b.exit!=null)return b.exit;return {nunca:0,aveces:.35,siempre:.7}[cfg().exits]||0;}
-function maxLenFor(b){return Math.max(1,Math.min(cfg().maxLen,b.maxLen||9));}
+function maxLenFor(b){if(b.full)return 9;return Math.max(1,Math.min(cfg().maxLen,b.maxLen||9));}
 function wpick(o){var tot=0,k;for(k in o)tot+=o[k];var r=rnd()*tot;for(k in o){r-=o[k];if(r<=0)return k;}return k;}
 function exitFor(last){return hand(last)==='R'?pick(['Rd','Rd','Sa','Pa']):pick(['Ei','Sa','Pv','Pa']);}
 /* Generador con lógica de boxeo: empieza casi siempre con jab, alterna manos,
@@ -565,11 +676,13 @@ function nextComboObj(b){
   var max=maxLenFor(b),mix=cfg().mix,fits=function(c){return punchCount(c)<=max&&punchCount(c)>=1;};
   var pref=(b.cmb||[]).map(normCombo).filter(fits),own=cfg().own?myCombos().filter(function(x){return fits(x.c);}):[];
   var named=cfg().useNames?NAMED.filter(function(x){return fits(x.c);}):[];
+  var coach=cfg().coach?COACH.filter(function(x){return fits(x.c)&&(b.body>=1?/b/.test(x.c):true);}):[];
   var lib=LIB.filter(fits).concat(probDef(b)>.2||probExit(b)>.5?DEF_LIB.filter(fits):[]);
   if(b.body>=1){lib=lib.filter(function(c){return /b/.test(c);});named=named.filter(function(x){return /b/.test(x.c);});}
   if(pref.length&&rnd()<(b.theme?.9:.55))return {c:pick(pref)};
   if(mix==='aleatorios')return {c:genCombo(b)};
   if(own.length&&rnd()<(mix==='fijos'?.5:.3))return pick(own);
+  if(coach.length&&rnd()<(mix==='fijos'?.6:.45)){var k=pick(coach);return {c:k.c,tag:'Tu entrenador'};}
   if(named.length&&rnd()<(mix==='fijos'?.4:.2))return pick(named);
   if(lib.length&&(mix==='fijos'||rnd()<.4)){var c=pick(lib);if(!/(Sa|Pv|Rd|Ei|Pa)$/.test(c)&&rnd()<probExit(b)*.6)c+='-'+exitFor(toks(c).pop());return {c:c};}
   return {c:genCombo(b)};
@@ -781,6 +894,16 @@ function viewPlanes(){
 }
 function retoDesc(R){var b=R.d(1);return b.map(function(x){return x.k==='tarea'?(x.n>1?x.n+'×':'')+x.text:blockName(x)+' '+(x.n>1?x.n+'×':'')+dur(x.w);}).join(' · ');}
 function comboItem(c,n,extra){return '<div class="item"><div class="grow">'+(n?'<div class="t">'+esc(n)+'</div><div class="d num">'+esc(comboShow(c))+' · '+esc(comboNames(c))+'</div>':'<div class="t num">'+esc(comboShow(c))+'</div><div class="d">'+esc(comboNames(c))+'</div>')+'</div><button class="btn sm" data-act="combo-say" data-c="'+esc(c)+'" data-n="'+esc(n||'')+'" aria-label="Escuchar">▶</button>'+(extra||'')+'</div>';}
+function coachSection(){var c=cfg(),h='<section class="card accent"><div class="row"><h3 class="grow">Combos de mi entrenador</h3><span class="badge">'+COACH.length+'</span></div>'+
+  '<p class="small muted">Con su numeración y su explicación. La app los mezcla en tus asaltos y puedes entrenar una categoría entera.</p>'+
+  '<label class="row small"><input type="checkbox" data-cfg="coach"'+(c.coach?' checked':'')+'> Usar sus combos en las sesiones</label>';
+  COACH_CATS.forEach(function(cat,ci){var list=COACH.filter(function(x){return x.cat===ci;}),fit=list.filter(function(x){return punchCount(x.c)<=c.maxLen;}).length;
+    h+='<details class="coach"><summary><span class="grow">'+esc(cat)+'</span><span class="small muted">'+list.length+'</span></summary>'+
+      '<button class="btn sm primary" data-act="coach-train" data-i="'+ci+'" style="margin:8px 0">Entrenar esta categoría · 3 asaltos</button>'+(fit<list.length?'<p class="small muted">'+(list.length-fit)+' combos son más largos que tu máximo de golpes por combo ('+c.maxLen+') y no salen en las sesiones. Súbelo en Perfil si los quieres.</p>':'')+
+      '<div class="list">'+list.map(function(x){return '<div class="item coach-it"><div class="grow"><div class="t num">'+esc(comboShow(x.c))+' <span class="small muted">· '+({P:'Principiante',I:'Intermedio',A:'Avanzado'}[x.dif]||'')+'</span></div><div class="d">'+esc(comboNames(x.c))+'</div><p class="small">'+esc(x.e)+'</p></div><button class="btn sm" data-act="combo-say" data-c="'+esc(x.c)+'" data-n="" aria-label="Escuchar">▶</button></div>';}).join('')+'</div></details>';});
+  return h+'</section>';}
+function coachSession(ci){var list=COACH.filter(function(x){return x.cat===ci;}).map(function(x){return x.c;}),k='saco';
+  return {src:{t:'coach',id:ci},title:'Combos de tu entrenador',name:COACH_CATS[ci],sub:'3 asaltos de 3 minutos',blocks:[blk('sombra',1,180,60,{rate:9,cmb:list,full:true,theme:COACH_CATS[ci]}),blk(k,2,180,60,{rate:10,cmb:list,full:true,theme:COACH_CATS[ci]})]};}
 function combosBody(){
   var c=cfg(),own=myCombos();
   var h='<p class="small muted">La app mezcla tu repertorio, sus combos y los que genera con lógica de boxeo.</p>';
@@ -788,6 +911,7 @@ function combosBody(){
   h+='<section class="card"><div class="row"><h3 class="grow">Mi repertorio</h3><button class="btn sm primary" data-act="combo-new">Añadir</button></div>';
   h+=own.length?'<div class="list">'+own.map(function(x,i){return comboItem(x.c,x.n,'<button class="btn sm danger" data-act="combo-del" data-i="'+i+'" aria-label="Borrar">✕</button>');}).join('')+'</div>':'<p class="small muted">Añade los combos de tu gimnasio. Si les pones nombre, la voz dirá solo el nombre y tú los lanzas de memoria, como en la esquina.</p>';
   h+='<label class="row small"><input type="checkbox" data-cfg="own"'+(c.own?' checked':'')+'> Usar mi repertorio en las sesiones</label></section>';
+  h+=coachSection();
   h+='<section class="card"><h3>Prueba el cantador</h3><p class="small muted">Así suenan los combos con tus ajustes.</p><div class="pl-combo" id="demo"><div class="c">1-2-3</div><div class="n">jab, directo, crochet</div></div><button class="btn" data-act="combo-demo">Otro combo</button></section>';
   h+='<section class="card"><div class="row"><h3 class="grow">Combos con nombre</h3></div><label class="row small"><input type="checkbox" data-cfg="useNames"'+(c.useNames?' checked':'')+'> Que la voz los cante por su nombre</label><div class="list">'+NAMED.filter(function(x){return punchCount(x.c)<=c.maxLen;}).map(function(x){return comboItem(x.c,x.n,'<button class="btn sm" data-act="combo-adopt" data-c="'+esc(x.c)+'" data-n="'+esc(x.n)+'" aria-label="Añadir a mi repertorio">+</button>');}).join('')+'</div></section>';
   h+='<section class="card"><h3>Golpes y movimientos</h3><ul class="blocks">'+['1','2','3','4','5','6'].map(function(d){var k=Object.keys(NUMS).filter(function(x){return NUMS[x]===d;})[0]||d;return '<li><b>'+d+'</b><span>'+esc(NAMES[k])+'</span></li>';}).join('')+'<li><b>b</b><span>al cuerpo (3b = crochet al cuerpo)</span></li>'+
@@ -1108,7 +1232,7 @@ function cueTick(b,el,left,g){
   else if(b.mode==='pies'){var f=pick(['Adelante','Atrás','Lateral izquierda','Lateral derecha','Pivota','Entra con uno-dos','Sal en ángulo']);txt=f;show={c:f.toUpperCase(),n:'Desplazamiento'};P.nextCue=el+(b.every||6);}
   else if(b.mode==='contra'){c=counterCombo(b);var tt=toks(c);txt=tokSpeak(tt[0])+'... '+comboSpeech(tt.slice(1).join('-'));P.nextCue=el+(b.every||5);}
   else if(b.mode==='rival'){var rd=rivalDrill(b);txt='Te tira: '+comboSpeech(rd.rival);var at=toks(rd.answer),ad=at.filter(isDef),ac=at.filter(function(x){return !isDef(x);});show={c:comboShow(rd.rival),n:'Tú: '+ad.map(tokName).join(', ')+' → '+ac.map(tokName).join(', '),rival:true};P.nextCue=el+(b.every||6);}
-  else{if(!rate)return;var o=nextComboObj(b);c=o.c;txt=speakCombo(o);if(b.power)txt='Fuerte: '+txt;show={c:comboShow(c),n:(o.n?o.n+' · ':'')+comboNames(c)};P.nextCue=el+Math.max(60/rate*(P.tempo>0?.8:P.tempo<0?1.25:1),comboTime(c,txt));}
+  else{if(!rate)return;var o=nextComboObj(b);c=o.c;txt=speakCombo(o);if(b.power)txt='Fuerte: '+txt;show={c:comboShow(c),n:(o.n?o.n+' · ':o.tag?o.tag+' · ':'')+comboNames(c)};P.nextCue=el+Math.max(60/rate*(P.tempo>0?.8:P.tempo<0?1.25:1),comboTime(c,txt));}
   P.cue=show||{c:comboShow(c),n:txt};say(txt);paintCue();
 }
 function paintClock(){var g=curSeg(),el=$('pl-clock');if(!el||!g)return;el.textContent=g.type==='task'?'—':mmss(g.dur-segElapsed());var pr=$('pl-prog');if(pr)pr.style.width=progressPct()+'%';var tot=$('pl-tot');if(tot)tot.textContent=mmss((Date.now()-P.startedAt)/1000);}
@@ -1269,6 +1393,7 @@ document.addEventListener('click',function(e){
     case 'w-del':S.workouts=S.workouts.filter(function(w){return w.id!==id;});Store.save(id,null);closeSheet();route();break;
     case 'w-save':saveWorkout();break;
     case 'run-resume':resumeRun();break;
+    case 'coach-train':startSession(coachSession(+t.getAttribute('data-i')));break;
     case 'run-drop':clearRun();closeSheet();break;
     case 'w-discard':closeSheet();P=null;PICKED=null;route();toast('Sesión descartada');break;
     case 'export':var blob=new Blob([JSON.stringify({app:'corner-pro',v:1,state:S.state,workouts:S.workouts},null,1)],{type:'application/json'}),u=URL.createObjectURL(blob),an=document.createElement('a');an.href=u;an.download='corner-pro-'+todayKey()+'.json';document.body.appendChild(an);an.click();an.remove();setTimeout(function(){URL.revokeObjectURL(u);},2000);break;
