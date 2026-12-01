@@ -672,20 +672,38 @@ function genCombo(b){
 }
 function myCombos(){return (S.state.combos||[]).map(function(x){return typeof x==='string'?{c:normCombo(x),n:''}:{c:normCombo(x.c),n:x.n||''};});}
 /* Devuelve {c, n}: n es el nombre si viene del repertorio */
+/* Reglas de boxeo por tipo de bloque: lo que tiene sentido en cada material */
+function blockRules(b){var r={max:maxLenFor(b),body:true,only:null};
+  if(b.M){r.only=/^(1b?|2b?|Ed|Ei|Rd|Ri|Bl|Pa|Pv|Sa)$/;r.max=Math.min(r.max,4);}   /* con mancuernas: solo rectos, para cuidar codo y hombro */
+  if(b.k==='pera'){r.max=Math.min(r.max,3);r.body=false;}                          /* la pera no tiene cuerpo y pide combos cortos */
+  if(b.easy)r.max=Math.min(r.max,3);                                              /* recuperación: técnica suelta */
+  return r;}
+function okFor(b,c){var r=blockRules(b),t=toks(c),n=punchCount(c);if(n<1||n>r.max)return false;if(!r.body&&t.some(function(x){return /^[1-6]b$/.test(x);}))return false;if(r.only&&t.some(function(x){return !r.only.test(x);}))return false;return true;}
+function hasDefTok(c){return toks(c).some(isDef);}
+function withExit(c,b){if(!/(Sa|Pv|Ed|Ei|Rd|Ri|Pa|Bl)$/.test(c)&&rnd()<probExit(b)*.6)c+='-'+exitFor(toks(c).pop());return c;}
+function genOk(b){for(var i=0;i<12;i++){var c=genCombo(b);if(okFor(b,c))return c;}var safe=['1','1-1','1-2','1-1-2','2-1-2','1-2-1-2','1-Ed-2','1-2-Ri-1'].filter(function(x){return okFor(b,x);});return pick(safe.length?safe:['1-2']);}
+/* Devuelve {c, n}: n es el nombre si viene del repertorio */
 function nextComboObj(b){
-  var max=maxLenFor(b),mix=cfg().mix,fits=function(c){return punchCount(c)<=max&&punchCount(c)>=1;};
+  var mix=cfg().mix,fits=function(c){return okFor(b,c);};
   var pref=(b.cmb||[]).map(normCombo).filter(fits),own=cfg().own?myCombos().filter(function(x){return fits(x.c);}):[];
   var named=cfg().useNames?NAMED.filter(function(x){return fits(x.c);}):[];
-  var coach=cfg().coach?COACH.filter(function(x){return fits(x.c)&&(b.body>=1?/b/.test(x.c):true);}):[];
+  var coach=cfg().coach?COACH.filter(function(x){return fits(x.c)&&(b.easy?x.dif!=='A':true);}):[];
   var lib=LIB.filter(fits).concat(probDef(b)>.2||probExit(b)>.5?DEF_LIB.filter(fits):[]);
-  if(b.body>=1){lib=lib.filter(function(c){return /b/.test(c);});named=named.filter(function(x){return /b/.test(x.c);});}
-  if(pref.length&&rnd()<(b.theme?.9:.55))return {c:pick(pref)};
-  if(mix==='aleatorios')return {c:genCombo(b)};
+  if(b.body>=1){var bd=function(c){return /b/.test(c);};lib=lib.filter(bd);named=named.filter(function(x){return bd(x.c);});coach=coach.filter(function(x){return bd(x.c);});}
+  /* Asalto con tema: todo lo que suena respeta el tema. Del entrenador, solo combos del mismo estilo */
+  if(pref.length&&b.theme){var mp=Math.max.apply(0,pref.map(punchCount)),pb=pref.some(function(c){return /b/.test(c);}),pd=pref.some(hasDefTok),pj=pref.every(function(c){return /^1/.test(c);});
+    var kinds={};pref.forEach(function(c){toks(c).forEach(function(t){if(/^[1-6]/.test(t))kinds[t[0]]=1;});});
+    /* Del entrenador, solo combos del mismo estilo: no más largos, con los mismos golpes que trabaja el tema, y con defensa solo si el tema la lleva */
+    var like=coach.filter(function(x){var tt=toks(x.c);return punchCount(x.c)<=mp&&(!pb||/b/.test(x.c))&&(pd||!hasDefTok(x.c))&&(!pj||/^1/.test(x.c))&&tt.every(function(t){return !/^[1-6]/.test(t)||kinds[t[0]];});});
+    if(like.length&&rnd()<.3)return {c:withExit(pick(like).c,b),tag:'Tu entrenador'};
+    return {c:pick(pref)};}
+  if(pref.length&&rnd()<.55)return {c:pick(pref)};
+  if(mix==='aleatorios')return {c:genOk(b)};
   if(own.length&&rnd()<(mix==='fijos'?.5:.3))return pick(own);
-  if(coach.length&&rnd()<(mix==='fijos'?.6:.45)){var k=pick(coach);return {c:k.c,tag:'Tu entrenador'};}
+  if(coach.length&&rnd()<(mix==='fijos'?.6:.45)){var k=pick(coach);return {c:withExit(k.c,b),tag:'Tu entrenador'};}
   if(named.length&&rnd()<(mix==='fijos'?.4:.2))return pick(named);
-  if(lib.length&&(mix==='fijos'||rnd()<.4)){var c=pick(lib);if(!/(Sa|Pv|Rd|Ei|Pa)$/.test(c)&&rnd()<probExit(b)*.6)c+='-'+exitFor(toks(c).pop());return {c:c};}
-  return {c:genCombo(b)};
+  if(lib.length&&(mix==='fijos'||rnd()<.4))return {c:withExit(pick(lib),b)};
+  return {c:genOk(b)};
 }
 function nextCombo(b){return nextComboObj(b).c;}
 /* Contraataque: defensa con lado y la respuesta que deja cargada */
