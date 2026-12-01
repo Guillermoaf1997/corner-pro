@@ -739,14 +739,20 @@ function beep(f,len){var a=ac();if(!a)return;var t=a.currentTime,o=a.createOscil
 var VOICE=null;
 function pickVoice(){try{var vs=speechSynthesis.getVoices()||[];VOICE=vs.filter(function(v){return /^es[-_]ES/i.test(v.lang);})[0]||vs.filter(function(v){return /^es/i.test(v.lang);})[0]||null;}catch(e){}}
 if('speechSynthesis' in window){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice;}catch(e){}}
+/* ====== App de Android: voz nativa que baja tu música mientras habla, pantalla encendida y botón atrás ====== */
+var NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.Capacitor.registerPlugin);
+var NPL={};function nplug(n){if(!NATIVE)return null;try{return NPL[n]||(NPL[n]=window.Capacitor.registerPlugin(n));}catch(e){return null;}}
+function nsafe(p){try{if(p&&p.catch)p.catch(function(){});}catch(e){}}
 function say(text,urgent){
-  if(!cfg().voice||!('speechSynthesis' in window)||!text)return;
+  if(!cfg().voice||!text)return;
+  if(NATIVE){var V=nplug('Esquina');if(V){nsafe(V.speak({text:text,rate:cfg().vrate||1.05,flush:!!urgent}));return;}}
+  if(!('speechSynthesis' in window))return;
   try{if(urgent||speechSynthesis.speaking)speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='es-ES';if(VOICE)u.voice=VOICE;u.rate=cfg().vrate||1.05;u.pitch=1;u.volume=1;speechSynthesis.speak(u);}catch(e){}
 }
 function unlockAudio(){ac();try{if('speechSynthesis' in window){var u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}}
 var wake=null;
-function takeWake(){try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request('screen').then(function(w){wake=w;w.addEventListener('release',function(){wake=null;});}).catch(function(){});}catch(e){}}
-function dropWake(){try{if(wake)wake.release();}catch(e){}wake=null;}
+function takeWake(){if(NATIVE&&nplug('Esquina')){nsafe(nplug('Esquina').keepAwake({on:true}));return;}try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request('screen').then(function(w){wake=w;w.addEventListener('release',function(){wake=null;});}).catch(function(){});}catch(e){}}
+function dropWake(){if(NATIVE&&nplug('Esquina')){nsafe(nplug('Esquina').keepAwake({on:false}));return;}try{if(wake)wake.release();}catch(e){}wake=null;}
 
 /* ====== Sesiones: bloques → segmentos ====== */
 var KIND={comba:'Comba',sombra:'Sombra',saco:'Saco',pera:'Pera',hombros:'Hombros',tarea:'Ejercicios',test:'Test',intervalo:'Intervalos',sprint:'Sprints',otro:'Otro'};
@@ -1043,7 +1049,7 @@ function authMsg(e){return AUTH_ERR[e&&e.code]||('No se pudo completar ('+((e&&e
 function renderLogin(){
   document.querySelector('.tabbar').hidden=true;
   $('main').innerHTML='<header class="top"><p class="sub">Bienvenido a</p><h1>Corner Pro</h1></header><p class="quote">Entra con la misma cuenta que en Kinetic Pro.</p>'+
-   '<section class="card"><button class="btn primary big" data-act="login-google">Entrar con Google</button><div class="label" style="text-align:center">o con correo</div>'+
+   '<section class="card">'+(NATIVE?'':'<button class="btn primary big" data-act="login-google">Entrar con Google</button><div class="label" style="text-align:center">o con correo</div>')+
    '<div class="field"><label class="label" for="lg-email">Correo</label><input class="input" id="lg-email" type="email" autocomplete="email" inputmode="email"></div>'+
    '<div class="field"><label class="label" for="lg-pass">Contraseña</label><input class="input" id="lg-pass" type="password" autocomplete="current-password"></div>'+
    '<div class="row wrap"><button class="btn grow" data-act="login-email">Entrar</button><button class="btn grow" data-act="login-new">Crear cuenta</button></div>'+
@@ -1204,12 +1210,18 @@ function renderComboNew(){var c=NEWC.join('-'),nm=(($('nc-name')||{}).value)||''
 var P=null;
 /* ====== Botón atrás de Android y sesión a medias ====== */
 var HIST=false;
-function guardBack(){if(HIST)return;try{history.pushState({cp:1},'');HIST=true;}catch(e){}}
+function guardBack(){if(HIST||NATIVE)return;try{history.pushState({cp:1},'');HIST=true;}catch(e){}}
 window.addEventListener('popstate',function(){HIST=false;
   if(P&&!P.result&&!$('player').hidden){guardBack();if(!P.paused)playerAction('pause');toast('Sesión en pausa. Para salir, «Terminar sesión».');return;}
   if(P&&P.result&&$('modal').innerHTML){guardBack();toast('Pulsa «Guardar» o «Descartar sesión»');return;}
   if($('modal').innerHTML){closeSheet();return;}
 });
+if(NATIVE){var APPN=nplug('App');if(APPN)nsafe(APPN.addListener('backButton',function(){
+  if(P&&!P.result&&!$('player').hidden){if(!P.paused)playerAction('pause');toast('Sesión en pausa. Para salir, «Terminar sesión».');return;}
+  if(P&&P.result&&$('modal').innerHTML){toast('Pulsa «Guardar» o «Descartar sesión»');return;}
+  if($('modal').innerHTML){closeSheet();return;}
+  if(S.ui&&S.ui.tab!=='hoy'){S.ui.tab='hoy';route();return;}
+  nsafe(APPN.exitApp());}));}
 function saveRun(){if(!P||P.result)return;P.lastSnap=Date.now();Store.lsSet('run',{s:P.s,i:P.i,el:segElapsed(),startedAt:P.startedAt,doneRounds:P.doneRounds,t:Date.now()});}
 function clearRun(){Store.lsSet('run',null);}
 function checkRun(){var r=Store.lsGet('run');if(!r||!r.s||Date.now()-r.t>4*3600e3){if(r)clearRun();return;}
@@ -1325,7 +1337,7 @@ function renderPlayer(){
 }
 function playerAction(a){
   if(!P)return;
-  if(a==='pause'){if(P.paused){P.segStart+=Date.now()-P.pausedAt;P.paused=false;}else{P.paused=true;P.pausedAt=Date.now();try{speechSynthesis.cancel();}catch(e){}}saveRun();renderPlayer();}
+  if(a==='pause'){if(P.paused){P.segStart+=Date.now()-P.pausedAt;P.paused=false;}else{P.paused=true;P.pausedAt=Date.now();if(NATIVE&&nplug('Esquina'))nsafe(nplug('Esquina').stop());try{speechSynthesis.cancel();}catch(e){}}saveRun();renderPlayer();}
   else if(a==='skip'||a==='done')nextSeg();
   else if(a==='end'){var m=$('player');if(m.querySelector('[data-pl="end-yes"]')){return;}
     m.querySelector('.pl-btns').innerHTML='<p class="wide" style="text-align:center">¿Terminar ya? Se guarda lo que has hecho.</p><button class="btn primary" data-pl="end-yes">Sí, terminar</button><button class="btn" data-pl="end-no">Seguir</button>';}
@@ -1333,7 +1345,7 @@ function playerAction(a){
   else if(a==='end-no')renderPlayer();
 }
 function finishSession(early){
-  if(!P)return;clearInterval(P.timer);dropWake();clearRun();try{speechSynthesis.cancel();}catch(e){}
+  if(!P)return;clearInterval(P.timer);dropWake();clearRun();if(NATIVE&&nplug('Esquina'))nsafe(nplug('Esquina').stop());try{speechSynthesis.cancel();}catch(e){}
   if(!early){bell(3);setTimeout(function(){say('¡Sesión terminada! Buen trabajo.');},1400);}
   var mins=Math.max(1,Math.round((Date.now()-P.startedAt)/60000));
   P.result={rounds:P.doneRounds,mins:mins,early:early};

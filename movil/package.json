@@ -1,0 +1,14 @@
+{
+  "name": "corner-pro-movil",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Corner Pro para Android (Capacitor)",
+  "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3"
+  }
+}

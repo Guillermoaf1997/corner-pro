@@ -1,0 +1,48 @@
+# Corner Pro · compila el APK de Android cada vez que cambia algo en el repositorio.
+# Descárgalo en Actions → Android → la última ejecución → Artifacts → corner-pro-apk.
+name: Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+    defaults:
+      run:
+        working-directory: movil
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: movil/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Preparar la app con la última versión de la web
+        run: |
+          npm ci
+          python3 preparar_www.py
+          npx cap sync android
+
+      - name: Compilar el APK
+        working-directory: movil/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corner-pro-apk-${{ github.run_number }}
+          path: movil/android/app/build/outputs/apk/release/*.apk
