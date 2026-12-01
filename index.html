@@ -931,7 +931,7 @@ function viewPlanes(){
   if(t==='prog'){
     var pl=S.state.plan,F=progFilters(),list=progList(),nf=progFilterCount();
     h+='<p class="small muted">Sin días fijos: cada vez que entrenas, avanza a la siguiente sesión.</p>';
-    h+='<div class="row filt"><button class="btn sm grow" data-act="pf-open" aria-haspopup="dialog">Filtros'+(nf?' · '+nf:'')+'</button><button class="btn sm grow" data-act="ps-open" aria-haspopup="dialog">Ordenar: '+esc(SORTS.filter(function(x){return x[0]===F.sort;})[0][1])+'</button></div>';
+    h+='<div class="row filt"><button class="btn sm grow" data-act="pf-open" aria-haspopup="dialog">Filtros'+(nf?' · '+nf:'')+'</button><button class="btn sm grow" data-act="ps-open" aria-haspopup="dialog" aria-label="Ordenar">⇅ '+esc({rec:'Recomendado',min:'Más cortas',weeks:'Menos semanas',days:'Menos días',lvl:'Por nivel',az:'De la A a la Z'}[F.sort])+'</button></div>';
     if(nf)h+='<div class="chips">'+progActiveChips()+'<button class="chip" data-act="pf-clear">Quitar filtros</button></div>';
     h+='<p class="small muted">'+list.length+(list.length===1?' programa':' programas')+'</p>';
     if(!list.length)h+='<section class="card"><p class="small">Ningún programa cumple todos los filtros.</p><button class="btn sm" data-act="pf-clear" style="align-self:flex-start">Quitar filtros</button></section>';
