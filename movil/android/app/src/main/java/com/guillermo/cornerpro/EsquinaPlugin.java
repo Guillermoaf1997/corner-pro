@@ -24,6 +24,10 @@ import com.getcapacitor.PermissionState;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import com.getcapacitor.JSArray;
 import java.util.UUID;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
@@ -200,29 +204,69 @@ public class EsquinaPlugin extends Plugin {
         }
     }
 
+    private final Set<String> seen = new HashSet<>();
+
     @SuppressLint("MissingPermission")
     private void scan() {
         BluetoothManager bm = (BluetoothManager) getContext().getSystemService(Context.BLUETOOTH_SERVICE);
         BluetoothAdapter ad = bm == null ? null : bm.getAdapter();
         if (ad == null || !ad.isEnabled()) { hrStatus("bluetooth_apagado", null); return; }
         if (gatt != null) { try { gatt.close(); } catch (Exception e) {} gatt = null; }
+        /* Aparato ya elegido: conecta directamente aunque no se anuncie */
+        if (hrAddress != null && !hrAddress.isEmpty()) {
+            try { connect(ad.getRemoteDevice(hrAddress)); return; } catch (Exception e) { hrAddress = null; }
+        }
         scanner = ad.getBluetoothLeScanner();
         if (scanner == null) { hrStatus("bluetooth_apagado", null); return; }
         stopScan();
+        seen.clear();
         hrStatus("buscando", null);
+        /* Los que ya están conectados al móvil (por ejemplo una pulsera unida a su app) también se ofrecen */
+        try {
+            List<BluetoothDevice> con = bm.getConnectedDevices(BluetoothProfile.GATT);
+            for (BluetoothDevice d : con) found(d, false, "conectado al móvil");
+        } catch (Exception e) {}
         scanCb = new ScanCallback() {
             @Override public void onScanResult(int type, ScanResult r) {
                 BluetoothDevice d = r.getDevice();
-                if (hrAddress != null && !hrAddress.equals(d.getAddress()) && !hrAddress.isEmpty()) return;
-                stopScan();
-                connect(d);
+                boolean hr = false;
+                if (r.getScanRecord() != null && r.getScanRecord().getServiceUuids() != null) {
+                    for (ParcelUuid u : r.getScanRecord().getServiceUuids()) if (HR_SERVICE.equals(u.getUuid())) hr = true;
+                }
+                String n = d.getName();
+                if (n == null && r.getScanRecord() != null) n = r.getScanRecord().getDeviceName();
+                if (!hr && (n == null || n.isEmpty())) return;
+                found(d, hr, n);
             }
             @Override public void onScanFailed(int code) { hrStatus("error", null); }
         };
-        ScanFilter f = new ScanFilter.Builder().setServiceUuid(new ParcelUuid(HR_SERVICE)).build();
         ScanSettings st = new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build();
-        scanner.startScan(Collections.singletonList(f), st, scanCb);
-        main.postDelayed(() -> { if (scanCb != null) { stopScan(); hrStatus("no_encontrado", null); } }, 20000);
+        scanner.startScan(null, st, scanCb);
+        main.postDelayed(() -> { if (scanCb != null) { stopScan(); hrStatus("fin_busqueda", null); } }, 20000);
+    }
+
+    @SuppressLint("MissingPermission")
+    private void found(BluetoothDevice d, boolean hr, String label) {
+        if (!seen.add(d.getAddress())) return;
+        JSObject o = new JSObject();
+        String n = d.getName();
+        o.put("address", d.getAddress());
+        o.put("name", n != null ? n : (label != null ? label : d.getAddress()));
+        o.put("hr", hr);
+        o.put("note", label != null && label.equals("conectado al móvil") ? label : "");
+        notifyListeners("hrFound", o);
+    }
+
+    @PluginMethod
+    public void hrConnect(PluginCall call) {
+        String a = call.getString("address", "");
+        BluetoothManager bm = (BluetoothManager) getContext().getSystemService(Context.BLUETOOTH_SERVICE);
+        BluetoothAdapter ad = bm == null ? null : bm.getAdapter();
+        if (ad == null || a == null || a.isEmpty()) { call.reject("Sin aparato"); return; }
+        stopScan();
+        hrWanted = true;
+        hrAddress = a;
+        try { connect(ad.getRemoteDevice(a)); call.resolve(); } catch (Exception e) { call.reject("Dirección no válida"); }
     }
 
     @SuppressLint("MissingPermission")
@@ -239,7 +283,7 @@ public class EsquinaPlugin extends Plugin {
                 if (newState == BluetoothProfile.STATE_CONNECTED) {
                     g.discoverServices();
                 } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                    hrStatus("desconectado", d.getName());
+                    if (hrWanted) hrStatus("desconectado", d.getName());
                     try { g.close(); } catch (Exception e) {}
                     if (g == gatt) gatt = null;
                     if (hrWanted) { hrAddress = d.getAddress(); main.postDelayed(EsquinaPlugin.this::scan, 3000); }
@@ -248,7 +292,13 @@ public class EsquinaPlugin extends Plugin {
             @Override public void onServicesDiscovered(BluetoothGatt g, int status) {
                 BluetoothGattService sv = g.getService(HR_SERVICE);
                 BluetoothGattCharacteristic ch = sv == null ? null : sv.getCharacteristic(HR_MEAS);
-                if (ch == null) { hrStatus("error", d.getName()); return; }
+                if (ch == null) {
+                    /* Este aparato no envía pulso por el sistema estándar: se olvida y no se reintenta */
+                    hrWanted = false; hrAddress = null;
+                    hrStatus("sin_pulso", d.getName());
+                    try { g.disconnect(); } catch (Exception e) {}
+                    return;
+                }
                 g.setCharacteristicNotification(ch, true);
                 BluetoothGattDescriptor ds = ch.getDescriptor(CCCD);
                 if (ds != null) {

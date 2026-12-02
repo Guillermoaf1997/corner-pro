@@ -1039,7 +1039,7 @@ function viewPerfil(){
    '<div class="field"><span class="label">Ajuste de ritmo: <b id="ar">'+(S.state.adj.rate>=0?'+':'')+S.state.adj.rate+'</b> combos/min</span><input type="range" min="-6" max="10" step="1" value="'+S.state.adj.rate+'" data-act-range="adj"><span class="small muted">La app lo sube cuando marcas «Fácil» dos veces seguidas y lo baja con dos «Al fallo».</span></div>'+
    '<button class="btn" data-act="combo-demo-say">Probar la voz</button></section>';
   h+='<section class="card"><h3>Sonidos</h3><label class="row"><input type="checkbox" data-cfg="bell"'+(c.bell?' checked':'')+'> Campana al empezar y acabar cada asalto</label><label class="row"><input type="checkbox" data-cfg="warn10"'+(c.warn10?' checked':'')+'> Aviso a 10 segundos del final</label><p class="small muted">Pon tu música antes de empezar: la campana y la voz suenan por encima.</p></section>';
-  h+='<section class="card"><h3>Pulsómetro</h3>'+(NATIVE?'<p class="small muted">Banda de pecho por Bluetooth (Decathlon HRM, Polar, Garmin, Coospo…). Moja los electrodos y póntela antes de conectar.</p><p class="small" id="hr-state" role="status">'+esc((HR_TXT[HR.state]||'')+(cfg().hrName?' · '+cfg().hrName:''))+'</p><div class="row">'+(cfg().hrOn?'<button class="btn sm grow" data-act="hr-retry">Buscar otra vez</button><button class="btn sm grow" data-act="hr-off">Desconectar</button>':'<button class="btn sm primary grow" data-act="hr-on">Conectar banda</button>')+'</div>'+(cfg().hrAddr?'<button class="btn sm ghost" data-act="hr-forget" style="align-self:flex-start">Olvidar esta banda</button>':''):'<p class="small muted">Solo funciona en la app de Android.</p>')+'</section>';
+  h+='<section class="card"><h3>Pulsómetro</h3>'+(NATIVE?'<p class="small muted">Banda de pecho por Bluetooth (Decathlon HRM, Polar, Garmin, Coospo…) o un reloj o pulsera con la difusión de pulso activada. Moja los electrodos de la banda y póntela antes de conectar.</p><p class="small" id="hr-state" role="status">'+esc((HR_TXT[HR.state]||'')+(cfg().hrName?' · '+cfg().hrName:''))+'</p><div id="hr-found"></div><div class="row">'+(cfg().hrOn?'<button class="btn sm grow" data-act="hr-retry">Buscar otra vez</button><button class="btn sm grow" data-act="hr-off">Desconectar</button>':'<button class="btn sm primary grow" data-act="hr-on">Conectar banda</button>')+'</div>'+(cfg().hrAddr?'<button class="btn sm ghost" data-act="hr-forget" style="align-self:flex-start">Olvidar esta banda</button>':''):'<p class="small muted">Solo funciona en la app de Android.</p>')+'</section>';
   h+='<section class="card"><h3>Copia de seguridad</h3><div class="row wrap"><button class="btn sm" data-act="export">Descargar copia</button><label class="btn sm">Restaurar copia<input type="file" accept="application/json" id="imp" hidden></label></div></section>';
   return h;
 }
@@ -1224,15 +1224,18 @@ if(NATIVE){var APPN=nplug('App');if(APPN)nsafe(APPN.addListener('backButton',fun
   if(S.ui&&S.ui.tab!=='hoy'){S.ui.tab='hoy';route();return;}
   nsafe(APPN.exitApp());}));}
 /* ====== Pulsómetro (banda de pecho por Bluetooth, solo en la app de Android) ====== */
-var HR={bpm:null,at:0,state:'apagado',name:''};
-var HR_TXT={apagado:'Sin conectar',buscando:'Buscando la banda…',conectando:'Conectando…',conectado:'Conectada',desconectado:'Se ha desconectado, reconectando…',no_encontrado:'No la encuentro',bluetooth_apagado:'Bluetooth apagado',sin_permiso:'Sin permiso de Bluetooth',error:'Error al conectar'};
+var HR={bpm:null,at:0,state:'apagado',name:'',found:[]};
+var HR_TXT={apagado:'Sin conectar',buscando:'Buscando la banda…',conectando:'Conectando…',conectado:'Conectada',desconectado:'Se ha desconectado, reconectando…',no_encontrado:'No la encuentro',fin_busqueda:'Búsqueda terminada: elige tu aparato en la lista o busca otra vez',sin_pulso:'Ese aparato no envía el pulso. Activa la difusión de pulso o elige otro',bluetooth_apagado:'Bluetooth apagado',sin_permiso:'Sin permiso de Bluetooth',error:'Error al conectar'};
 function hrLive(){return HR.bpm&&Date.now()-HR.at<5000?HR.bpm:null;}
-function hrStart(){var E=nplug('Esquina');if(!E)return;HR.state='buscando';paintHr();nsafe(E.hrStart({address:cfg().hrAddr||''}));}
+function hrStart(){var E=nplug('Esquina');if(!E)return;HR.state='buscando';HR.found=[];paintHr();paintFound();nsafe(E.hrStart({address:cfg().hrAddr||''}));}
+function paintFound(){var el=$('hr-found');if(!el)return;if(!HR.found.length||HR.state==='conectado'){el.innerHTML='';return;}
+  el.innerHTML='<p class="small muted">Aparatos cerca. Los marcados con ♥ envían pulso:</p><div class="list">'+HR.found.slice(0,12).map(function(d){return '<button class="item" data-act="hr-pick" data-addr="'+esc(d.address)+'"><div class="grow"><div class="t">'+(d.hr?'♥ ':'')+esc(d.name)+'</div>'+(d.note?'<div class="d">'+esc(d.note)+'</div>':'')+'</div><span class="badge">Conectar</span></button>';}).join('')+'</div>';}
 function hrStop(){var E=nplug('Esquina');if(E)nsafe(E.hrStop());HR.bpm=null;HR.state='apagado';paintHr();}
 function paintHr(){var a=$('hr-state');if(a)a.textContent=(HR_TXT[HR.state]||HR.state)+(HR.name&&HR.state==='conectado'?' · '+HR.name:'')+(hrLive()?' · '+hrLive()+' lpm':'');
   var b=$('pl-hr');if(b){var v=hrLive();b.textContent=v?v+' lpm':'— lpm';var c=$('pl-hrs');if(c)c.textContent=v?'':(cfg().hrOn?(HR_TXT[HR.state]||''):'Sin pulsómetro');}}
 if(NATIVE){var EQ=nplug('Esquina');if(EQ){
   nsafe(EQ.addListener('hr',function(d){HR.bpm=d.bpm;HR.at=Date.now();if(HR.state!=='conectado')HR.state='conectado';if(P&&!P.paused&&!P.result){P.hrs=P.hrs||[];var g=curSeg();P.hrs.push([Date.now(),d.bpm,g?g.type:'',P.i]);}paintHr();}));
+  nsafe(EQ.addListener('hrFound',function(d){if(HR.found.some(function(x){return x.address===d.address;}))return;HR.found.push(d);HR.found.sort(function(a,b){return (b.hr?1:0)-(a.hr?1:0);});paintFound();}));
   nsafe(EQ.addListener('hrStatus',function(d){HR.state=d.state;if(d.name)HR.name=d.name;if(d.state==='conectado'&&d.address&&cfg().hrAddr!==d.address){cfg().hrAddr=d.address;cfg().hrName=d.name||'';saveState();}paintHr();}));}}
 /* Resumen de pulso de la sesión: media, máximo y cuánto bajas en el primer minuto de cada descanso */
 function hrSummary(){var a=(P&&P.hrs)||[];if(a.length<10)return null;var sum=0,mx=0;a.forEach(function(x){sum+=x[1];if(x[1]>mx)mx=x[1];});
@@ -1491,8 +1494,9 @@ document.addEventListener('click',function(e){
     case 'w-del':S.workouts=S.workouts.filter(function(w){return w.id!==id;});Store.save(id,null);closeSheet();route();break;
     case 'w-save':saveWorkout();break;
     case 'run-resume':resumeRun();break;
-    case 'hr-on':cfg().hrOn=true;saveState();hrStart();route();break;
-    case 'hr-retry':hrStart();break;
+    case 'hr-on':cfg().hrOn=true;saveState();route();hrStart();break;
+    case 'hr-retry':cfg().hrAddr='';saveState();hrStart();break;
+    case 'hr-pick':var ad=t.getAttribute('data-addr'),EP=nplug('Esquina');if(EP){cfg().hrOn=true;saveState();HR.state='conectando';HR.found=[];paintFound();paintHr();nsafe(EP.hrConnect({address:ad}));}break;
     case 'hr-off':cfg().hrOn=false;saveState();hrStop();route();break;
     case 'hr-forget':cfg().hrAddr='';cfg().hrName='';cfg().hrOn=false;saveState();hrStop();route();break;
     case 'pf-open':openFilters();break;
