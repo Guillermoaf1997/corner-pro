@@ -1,6 +1,30 @@
 package com.guillermo.cornerpro;
 
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothGatt;
+import android.bluetooth.BluetoothGattCallback;
+import android.bluetooth.BluetoothGattCharacteristic;
+import android.bluetooth.BluetoothGattDescriptor;
+import android.bluetooth.BluetoothGattService;
+import android.bluetooth.BluetoothManager;
+import android.bluetooth.BluetoothProfile;
+import android.bluetooth.le.BluetoothLeScanner;
+import android.bluetooth.le.ScanCallback;
+import android.bluetooth.le.ScanFilter;
+import android.bluetooth.le.ScanResult;
+import android.bluetooth.le.ScanSettings;
 import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.ParcelUuid;
+import com.getcapacitor.PermissionState;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+import java.util.Collections;
+import java.util.UUID;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
@@ -24,7 +48,12 @@ import java.util.concurrent.atomic.AtomicInteger;
  * pide a Android que baje un momento la música (Spotify, YouTube Music...) y luego la sube.
  * También mantiene la pantalla encendida durante el entreno.
  */
-@CapacitorPlugin(name = "Esquina")
+@CapacitorPlugin(
+        name = "Esquina",
+        permissions = {
+                @Permission(strings = { Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT }, alias = "bt"),
+                @Permission(strings = { Manifest.permission.ACCESS_FINE_LOCATION }, alias = "loc")
+        })
 public class EsquinaPlugin extends Plugin {
     private TextToSpeech tts;
     private boolean ready = false;
@@ -127,9 +156,149 @@ public class EsquinaPlugin extends Plugin {
         call.resolve(r);
     }
 
+    /* ====== Pulsómetro por Bluetooth (servicio estándar de frecuencia cardíaca 0x180D) ====== */
+    private static final UUID HR_SERVICE = UUID.fromString("0000180d-0000-1000-8000-00805f9b34fb");
+    private static final UUID HR_MEAS = UUID.fromString("00002a37-0000-1000-8000-00805f9b34fb");
+    private static final UUID CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private BluetoothLeScanner scanner;
+    private ScanCallback scanCb;
+    private BluetoothGatt gatt;
+    private boolean hrWanted = false;
+    private String hrAddress = null;
+
+    private String btAlias() { return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? "bt" : "loc"; }
+
+    private void hrStatus(String state, String name) {
+        JSObject o = new JSObject();
+        o.put("state", state);
+        if (name != null) o.put("name", name);
+        notifyListeners("hrStatus", o);
+    }
+
+    @PluginMethod
+    public void hrStart(PluginCall call) {
+        hrAddress = call.getString("address", null);
+        if (getPermissionState(btAlias()) != PermissionState.GRANTED) {
+            requestPermissionForAlias(btAlias(), call, "hrPermCb");
+            return;
+        }
+        hrWanted = true;
+        scan();
+        call.resolve();
+    }
+
+    @PermissionCallback
+    private void hrPermCb(PluginCall call) {
+        if (getPermissionState(btAlias()) == PermissionState.GRANTED) {
+            hrWanted = true;
+            scan();
+            call.resolve();
+        } else {
+            hrStatus("sin_permiso", null);
+            call.reject("Sin permiso de Bluetooth");
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private void scan() {
+        BluetoothManager bm = (BluetoothManager) getContext().getSystemService(Context.BLUETOOTH_SERVICE);
+        BluetoothAdapter ad = bm == null ? null : bm.getAdapter();
+        if (ad == null || !ad.isEnabled()) { hrStatus("bluetooth_apagado", null); return; }
+        if (gatt != null) { try { gatt.close(); } catch (Exception e) {} gatt = null; }
+        scanner = ad.getBluetoothLeScanner();
+        if (scanner == null) { hrStatus("bluetooth_apagado", null); return; }
+        stopScan();
+        hrStatus("buscando", null);
+        scanCb = new ScanCallback() {
+            @Override public void onScanResult(int type, ScanResult r) {
+                BluetoothDevice d = r.getDevice();
+                if (hrAddress != null && !hrAddress.equals(d.getAddress()) && !hrAddress.isEmpty()) return;
+                stopScan();
+                connect(d);
+            }
+            @Override public void onScanFailed(int code) { hrStatus("error", null); }
+        };
+        ScanFilter f = new ScanFilter.Builder().setServiceUuid(new ParcelUuid(HR_SERVICE)).build();
+        ScanSettings st = new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build();
+        scanner.startScan(Collections.singletonList(f), st, scanCb);
+        main.postDelayed(() -> { if (scanCb != null) { stopScan(); hrStatus("no_encontrado", null); } }, 20000);
+    }
+
+    @SuppressLint("MissingPermission")
+    private void stopScan() {
+        if (scanner != null && scanCb != null) { try { scanner.stopScan(scanCb); } catch (Exception e) {} }
+        scanCb = null;
+    }
+
+    @SuppressLint("MissingPermission")
+    private void connect(BluetoothDevice d) {
+        hrStatus("conectando", d.getName());
+        gatt = d.connectGatt(getContext(), false, new BluetoothGattCallback() {
+            @Override public void onConnectionStateChange(BluetoothGatt g, int status, int newState) {
+                if (newState == BluetoothProfile.STATE_CONNECTED) {
+                    g.discoverServices();
+                } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                    hrStatus("desconectado", d.getName());
+                    try { g.close(); } catch (Exception e) {}
+                    if (g == gatt) gatt = null;
+                    if (hrWanted) { hrAddress = d.getAddress(); main.postDelayed(EsquinaPlugin.this::scan, 3000); }
+                }
+            }
+            @Override public void onServicesDiscovered(BluetoothGatt g, int status) {
+                BluetoothGattService sv = g.getService(HR_SERVICE);
+                BluetoothGattCharacteristic ch = sv == null ? null : sv.getCharacteristic(HR_MEAS);
+                if (ch == null) { hrStatus("error", d.getName()); return; }
+                g.setCharacteristicNotification(ch, true);
+                BluetoothGattDescriptor ds = ch.getDescriptor(CCCD);
+                if (ds != null) {
+                    if (Build.VERSION.SDK_INT >= 33) {
+                        g.writeDescriptor(ds, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
+                    } else {
+                        ds.setValue(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
+                        g.writeDescriptor(ds);
+                    }
+                }
+                JSObject o = new JSObject();
+                o.put("state", "conectado");
+                o.put("name", d.getName());
+                o.put("address", d.getAddress());
+                notifyListeners("hrStatus", o);
+            }
+            @Override public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic c, byte[] v) { beat(v); }
+            @Override @SuppressWarnings("deprecation")
+            public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic c) {
+                if (Build.VERSION.SDK_INT < 33) beat(c.getValue());
+            }
+        }, BluetoothDevice.TRANSPORT_LE);
+    }
+
+    private void beat(byte[] v) {
+        if (v == null || v.length < 2) return;
+        int flags = v[0] & 0xff;
+        int bpm = (flags & 1) != 0 && v.length >= 3 ? ((v[1] & 0xff) | ((v[2] & 0xff) << 8)) : (v[1] & 0xff);
+        if (bpm <= 0) return;
+        JSObject o = new JSObject();
+        o.put("bpm", bpm);
+        notifyListeners("hr", o);
+    }
+
+    @SuppressLint("MissingPermission")
+    @PluginMethod
+    public void hrStop(PluginCall call) {
+        hrWanted = false;
+        stopScan();
+        if (gatt != null) { try { gatt.disconnect(); gatt.close(); } catch (Exception e) {} gatt = null; }
+        hrStatus("apagado", null);
+        call.resolve();
+    }
+
     @Override
     protected void handleOnDestroy() {
         if (tts != null) { tts.stop(); tts.shutdown(); }
         releaseFocus();
+        hrWanted = false;
+        stopScan();
+        if (gatt != null) { try { gatt.close(); } catch (Exception e) {} }
     }
 }
