@@ -7,6 +7,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -46,3 +49,15 @@ jobs:
         with:
           name: corner-pro-apk-${{ github.run_number }}
           path: movil/android/app/build/outputs/apk/release/*.apk
+
+      - name: Copiar el APK con un nombre fijo
+        run: cp android/app/build/outputs/apk/release/*.apk corner-pro.apk
+
+      # Enlace fijo y público para descargarlo desde el móvil sin entrar en GitHub:
+      # https://github.com/Guillermoaf1997/corner-pro/releases/latest/download/corner-pro.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Corner Pro ${{ github.run_number }}
+          make_latest: true
+          files: movil/corner-pro.apk
