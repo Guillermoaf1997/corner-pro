@@ -36,8 +36,11 @@ def main():
             urllib.request.urlretrieve(L['url'], tmp)
         except Exception as e:
             print(f'Lote {L["n"]}: no se pudo descargar ({e})'); malos += 1; continue
-        total = duracion(tmp); n = len(L['keys'])
-        elegido, _ = tramos(tmp, total, n)
+        total = duracion(tmp); n = len(L['keys']); unir = L.get('unir', [])
+        elegido, _ = tramos(tmp, total, n + len(unir))
+        # Frases con una pausa interna larga («Descanso. Siguiente»): se vuelven a juntar sus dos trozos
+        for i in sorted(unir, reverse=True):
+            if elegido and i + 1 < len(elegido): elegido[i:i + 2] = [(elegido[i][0], elegido[i + 1][1])]
         if not elegido:
             print(f'Lote {L["n"]}: no cuadra; esas frases las dirá la voz del móvil'); malos += 1; continue
         print(f'Lote {L["n"]}: {n} frases')
