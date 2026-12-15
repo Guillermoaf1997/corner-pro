@@ -131,7 +131,6 @@ public class EsquinaPlugin extends Plugin {
     /* ---- Voz grabada: reproduce una frase hecha de trozos de audio (assets/public/voz/...), uno detrás de otro sin huecos ---- */
     private final ArrayDeque<List<String>> clipQueue = new ArrayDeque<>();
     private final List<MediaPlayer> clipPlayers = new ArrayList<>();
-    private final Handler main = new Handler(Looper.getMainLooper());
 
     private void stopClips() {
         for (MediaPlayer m : clipPlayers) {
