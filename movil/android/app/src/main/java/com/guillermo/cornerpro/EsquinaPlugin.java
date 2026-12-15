@@ -29,7 +29,11 @@ import java.util.List;
 import java.util.Set;
 import com.getcapacitor.JSArray;
 import java.util.UUID;
+import android.content.res.AssetFileDescriptor;
 import android.media.AudioAttributes;
+import android.media.MediaPlayer;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.os.Build;
@@ -95,7 +99,7 @@ public class EsquinaPlugin extends Plugin {
     private void finished() {
         if (pending.decrementAndGet() <= 0) {
             pending.set(0);
-            releaseFocus();
+            if (clipPlayers.isEmpty() && clipQueue.isEmpty()) releaseFocus();
         }
     }
 
@@ -124,6 +128,62 @@ public class EsquinaPlugin extends Plugin {
         }
     }
 
+    /* ---- Voz grabada: reproduce una frase hecha de trozos de audio (assets/public/voz/...), uno detrás de otro sin huecos ---- */
+    private final ArrayDeque<List<String>> clipQueue = new ArrayDeque<>();
+    private final List<MediaPlayer> clipPlayers = new ArrayList<>();
+    private final Handler main = new Handler(Looper.getMainLooper());
+
+    private void stopClips() {
+        for (MediaPlayer m : clipPlayers) {
+            try { m.setOnCompletionListener(null); m.stop(); } catch (Exception ignored) {}
+            try { m.release(); } catch (Exception ignored) {}
+        }
+        clipPlayers.clear();
+    }
+
+    private void playNextClip() {
+        stopClips();
+        List<String> files = clipQueue.poll();
+        if (files == null) {
+            if (pending.get() <= 0) releaseFocus();
+            return;
+        }
+        List<MediaPlayer> ps = new ArrayList<>();
+        for (String f : files) {
+            try {
+                AssetFileDescriptor fd = getContext().getAssets().openFd("public/" + f);
+                MediaPlayer m = new MediaPlayer();
+                m.setAudioAttributes(attrs);
+                m.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+                fd.close();
+                m.prepare();
+                ps.add(m);
+            } catch (Exception ignored) {}
+        }
+        if (ps.isEmpty()) { playNextClip(); return; }
+        for (int i = 0; i < ps.size() - 1; i++) ps.get(i).setNextMediaPlayer(ps.get(i + 1));
+        ps.get(ps.size() - 1).setOnCompletionListener(m -> main.post(this::playNextClip));
+        clipPlayers.addAll(ps);
+        takeFocus();
+        ps.get(0).start();
+    }
+
+    @PluginMethod
+    public void play(PluginCall call) {
+        List<String> files = new ArrayList<>();
+        try {
+            JSArray arr = call.getArray("files");
+            if (arr != null) for (int i = 0; i < arr.length(); i++) files.add(arr.getString(i));
+        } catch (Exception ignored) {}
+        boolean flush = Boolean.TRUE.equals(call.getBoolean("flush", false));
+        main.post(() -> {
+            if (flush) { clipQueue.clear(); stopClips(); if (tts != null) tts.stop(); pending.set(0); }
+            if (!files.isEmpty()) clipQueue.add(files);
+            if (clipPlayers.isEmpty()) playNextClip();
+        });
+        call.resolve();
+    }
+
     @PluginMethod
     public void speak(PluginCall call) {
         String text = call.getString("text", "");
@@ -131,7 +191,7 @@ public class EsquinaPlugin extends Plugin {
         float rate = call.getFloat("rate", 1.05f);
         boolean flush = Boolean.TRUE.equals(call.getBoolean("flush", false));
         tts.setSpeechRate(rate);
-        if (flush) { tts.stop(); pending.set(0); }
+        if (flush) { tts.stop(); pending.set(0); main.post(() -> { clipQueue.clear(); stopClips(); }); }
         takeFocus();
         pending.incrementAndGet();
         Bundle params = new Bundle();
@@ -144,7 +204,7 @@ public class EsquinaPlugin extends Plugin {
     public void stop(PluginCall call) {
         if (tts != null) tts.stop();
         pending.set(0);
-        releaseFocus();
+        main.post(() -> { clipQueue.clear(); stopClips(); releaseFocus(); });
         call.resolve();
     }
 

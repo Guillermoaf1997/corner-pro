@@ -636,7 +636,7 @@ var Store={
 };
 
 /* ====== Estado ====== */
-var DEFCFG={guard:'orto',maxLen:5,ritmo:3,voice:true,vrate:1.05,def:'aveces',feet:'vez',mix:'mezcla',exits:'aveces',useNames:true,sayNumbers:true,coach:true,cpr:8,hrOn:false,hrAddr:'',hrName:'',paceV:0,voiceMode:'dictado',corner:false,warn10:true,bell:true,own:true,fightDate:'',targetKg:null,weekGoal:4,name:''};
+var DEFCFG={guard:'orto',maxLen:5,ritmo:3,voice:true,vrate:1.05,def:'aveces',feet:'vez',mix:'mezcla',exits:'aveces',useNames:true,sayNumbers:true,coach:true,cpr:8,hrOn:false,hrAddr:'',hrName:'',paceV:0,voiceMode:'dictado',vozPack:'gabo',corner:false,warn10:true,bell:true,own:true,fightDate:'',targetKg:null,weekGoal:4,name:''};
 var S={state:null,workouts:[],ui:{tab:'hoy',planTab:'prog',progTab:'resumen'}};
 function newState(){return {v:1,cfg:clone(DEFCFG),adj:{rate:DEFCFG.ritmo-5},feelHist:[],xp:0,plan:null,evo:{},reto:null,retosDone:[],combos:[],weights:[],presets:[],mySessions:[],libre:null,updatedAt:0};}
 function sanitize(st){var d=newState();for(var k in d)if(st[k]===undefined)st[k]=d[k];for(var c in DEFCFG)if(st.cfg[c]===undefined)st.cfg[c]=DEFCFG[c];
@@ -781,11 +781,54 @@ if('speechSynthesis' in window){pickVoice();try{speechSynthesis.onvoiceschanged=
 var NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.Capacitor.registerPlugin);
 var NPL={};function nplug(n){if(!NATIVE)return null;try{return NPL[n]||(NPL[n]=window.Capacitor.registerPlugin(n));}catch(e){return null;}}
 function nsafe(p){try{if(p&&p.catch)p.catch(function(){});}catch(e){}}
+/* ====== Voz grabada (Gabo): cada frase que la app sabe decir está generada en audio con una voz real.
+   La frase se arma con trozos (números, defensas, temas…). Si falta algún trozo, esa frase la dice la voz del móvil. ====== */
+var VOZ={map:null,maxL:1,dir:'voz/gabo/',miss:{}};
+var VNUM=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte'];
+function vozNum(n){n=+n;return VNUM[n]||String(n);}
+function vozToks(t){return String(t).toLowerCase().replace(/\.\.\.|…/g,' … ').replace(/[¡!¿?"«»()]/g,' ').replace(/\d+/g,function(m){return ' '+vozNum(m)+' ';}).replace(/([,.:;])/g,' $1 ').split(/\s+/).filter(Boolean);}
+var VPUN={',':1,'.':1,':':1,';':1,'…':1};
+function vozKey(t){var a=vozToks(t);while(a.length&&VPUN[a[0]])a.shift();while(a.length&&VPUN[a[a.length-1]])a.pop();return a.join(' ');}
+function vozLoad(){try{fetch(VOZ.dir+'manifest.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(m){if(!m||!m.clips)return;VOZ.map=m.clips;VOZ.voice=m.voice||'';var mx=1;Object.keys(m.clips).forEach(function(k){var n=k.split(' ').length;if(n>mx)mx=n;});VOZ.maxL=mx;try{if(typeof paintVoz==='function')paintVoz();}catch(e){}}).catch(function(){});}catch(e){}}
+/* Lista de trozos de audio para una frase, o null si no se puede decir entera con la voz grabada */
+function vozPlan(text){if(!VOZ.map)return null;var t=vozToks(text),out=[],i=0;
+  while(i<t.length){if(VPUN[t[i]]){var big=t[i]!==',';if(out.length){var l=out[out.length-1];if(l.charAt(0)!=='_')out.push(big?'_p2':'_p1');else if(big)out[out.length-1]='_p2';}i++;continue;}
+    var hit=false;for(var L=Math.min(VOZ.maxL,t.length-i);L>0;L--){var k=t.slice(i,i+L);if(VPUN[k[k.length-1]])continue;var f=VOZ.map[k.join(' ')];if(f){out.push(f);i+=L;hit=true;break;}}
+    if(!hit){VOZ.miss[text]=(VOZ.miss[text]||0)+1;return null;}}
+  while(out.length&&out[out.length-1].charAt(0)==='_')out.pop();return out.length?out:null;}
+function vozOn(){return cfg().vozPack!=='movil'&&!!VOZ.map;}
+var VQ=[],VCUR=null;
+function vozWebNext(){var f=VQ.shift();if(!f){VCUR=null;return;}var a;try{a=new Audio(f);}catch(e){VCUR=null;return;}VCUR=a;var nx=function(){if(VCUR===a)vozWebNext();};a.onended=nx;a.onerror=nx;try{var p=a.play();if(p&&p.catch)p.catch(nx);}catch(e){nx();}}
+function vozStop(){VQ=[];if(VCUR){try{VCUR.pause();}catch(e){}VCUR=null;}}
+function vozPlay(pl,urgent){var files=pl.map(function(f){return VOZ.dir+f+'.mp3';});
+  if(NATIVE){var V=nplug('Esquina');if(V){nsafe(V.play({files:files,flush:!!urgent}));return;}}
+  if(urgent){vozStop();try{speechSynthesis.cancel();}catch(e){}}
+  VQ=VQ.concat(files);if(!VCUR)vozWebNext();}
+/* Todo lo que la app puede llegar a decir, para generar el guion de audios (lo usa el proceso de GitHub) */
+function vozHarvest(){var seen={},L=[];function add(s){s=s&&String(s).trim();if(!s)return;var k=vozKey(s);if(!k||seen[k])return;seen[k]=1;L.push({key:k,text:s});}
+  for(var n=1;n<=12;n++)add(vozNum(n));
+  add('al cuerpo');Object.keys(NAMES).forEach(function(k){if(!/^[1-6]$/.test(k))add(NAMES[k]);});
+  ['Te tira','Tema','Descanso. Siguiente','Prepárate','¡Sesión terminada! Buen trabajo.','Cambia de guardia','¡Sube!','Controla','¡A tope!','¡Termina fuerte!','¡Tuyo!'].forEach(add);
+  ['Paso adelante','Paso atrás','A la izquierda','A la derecha','Pivota','Entra con uno-dos','Sal en ángulo'].forEach(add);
+  for(n=1;n<=12;n++)add('Asalto '+vozNum(n));
+  Object.keys(KIND).forEach(function(k){add(KIND[k]);});add('Sombra con mancuernas');
+  ['Contraataque: defiende y responde','Defiende sus combos y contesta','Defensa','Pies','Potencia: pocos golpes, todos fuertes, y fuera','Cabeza y cuerpo','Pega, defiende y vuelve','Ritmo con ráfagas','Precisión y ritmo','Velocidad con la guardia arriba','Combina y sal en ángulo'].forEach(add);
+  var vis=[];function blk(b){var n=b.n||1;add(blockName(b));if(b.bursts)add(b.bursts[2]||'¡Ráfaga!');
+    if(b.k==='tarea'){add(b.text);if(n>1)for(var i=1;i<=n;i++)add('serie '+vozNum(i)+' de '+vozNum(n));return;}
+    for(var j=1;j<=Math.max(n,b.rounds?b.rounds.length:1);j++){var eb=effBlock(b,j);if(eb.items)eb.items.forEach(add);if(eb.note)add(eb.note);if(eb.bursts)add(eb.bursts[2]||'¡Ráfaga!');if(eb.theme)add(eb.theme);if(talks(eb))add(autoTheme(eb));}}
+  function walk(o,d){if(!o||typeof o!=='object'||d>9||vis.indexOf(o)>=0)return;vis.push(o);if(Array.isArray(o)){o.forEach(function(x){walk(x,d+1);});return;}
+    if(typeof o.k==='string'&&KIND[o.k])blk(o);Object.keys(o).forEach(function(k){walk(o[k],d+1);});}
+  [MI_SESION,RECUP,SPRINTS,PROGRAMS,EVO,RETOS,RIVALES,WARM,FIN,SUAVE].forEach(function(x){walk(x,0);});
+  return L;}
+function vozStatus(){if(cfg().vozPack==='movil')return 'Habla el motor de voz de tu móvil.';return VOZ.map?'Voz grabada lista. Si alguna frase no está grabada (por ejemplo, un nombre que hayas escrito tú), esa la dice la voz del móvil.':'Los audios de Gabo aún no están en esta versión: mientras tanto habla la voz del móvil.';}
+function paintVoz(){var e=document.getElementById('voz-st');if(e)e.textContent=vozStatus();}
+vozLoad();
 function say(text,urgent){
   if(!cfg().voice||!text)return;
+  if(vozOn()){var pl=vozPlan(text);if(pl){vozPlay(pl,urgent);return;}}
   if(NATIVE){var V=nplug('Esquina');if(V){nsafe(V.speak({text:text,rate:cfg().vrate||1.05,flush:!!urgent}));return;}}
   if(!('speechSynthesis' in window))return;
-  try{if(urgent||speechSynthesis.speaking)speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='es-ES';if(VOICE)u.voice=VOICE;u.rate=cfg().vrate||1.05;u.pitch=1;u.volume=1;speechSynthesis.speak(u);}catch(e){}
+  try{if(urgent)vozStop();if(urgent||speechSynthesis.speaking)speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='es-ES';if(VOICE)u.voice=VOICE;u.rate=cfg().vrate||1.05;u.pitch=1;u.volume=1;speechSynthesis.speak(u);}catch(e){}
 }
 function unlockAudio(){ac();try{if('speechSynthesis' in window){var u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}}catch(e){}}
 var wake=null;
@@ -1072,6 +1115,7 @@ function viewPerfil(){
    '<div class="field"><span class="label">Sesiones por semana: <b id="wg">'+c.weekGoal+'</b></span><input type="range" min="2" max="7" step="1" value="'+c.weekGoal+'" data-cfgr="weekGoal"></div></section>';
   h+='<section class="card"><h3>Cantador de combos</h3>'+
    '<label class="row"><input type="checkbox" data-cfg="voice"'+(c.voice?' checked':'')+'> Voz activada</label>'+
+   '<div class="field"><span class="label">Qué voz</span>'+seg3('vozPack',c.vozPack==='movil'?'movil':'gabo',[['gabo','Gabo (voz real)'],['movil','Voz del móvil']])+'<span class="small muted" id="voz-st">'+vozStatus()+'</span></div>'+
    '<div class="field"><span class="label">Velocidad de la voz: <b id="vr">'+c.vrate.toFixed(2).replace('.',',')+'</b></span><input type="range" min="0.8" max="1.5" step="0.05" value="'+c.vrate+'" data-cfgr="vrate"></div>'+
    '<div class="field"><span class="label">Golpes máximos por combo: <b id="ml">'+c.maxLen+'</b></span><input type="range" min="2" max="8" step="1" value="'+c.maxLen+'" data-cfgr="maxLen"></div>'+
    '<div class="field"><span class="label">Cómo te habla en el asalto</span>'+seg3('voiceMode',c.voiceMode==='mixto'?'dictado':c.voiceMode,[['dictado','Combos'],['tema','Solo el tema']])+'<span class="small muted">Combos: te canta tus combos por asalto y entre medias boxeas libre. Solo el tema: te dice el objetivo al empezar y una vez a mitad del asalto, y el resto es tuyo.</span></div>'+
@@ -1294,7 +1338,7 @@ function checkRun(){var r=Store.lsGet('run');if(!r||!r.s||Date.now()-r.t>4*3600e
   sheet('<div class="kick">Sesión a medias</div><h2>'+esc(r.s.title||'Tu sesión')+'</h2><p class="small">Se quedó en '+esc(P_label(r))+'. ¿La continúas donde la dejaste?</p><button class="btn primary big" data-act="run-resume">Continuar</button><button class="btn ghost" data-act="run-drop">Descartar</button>');}
 function P_label(r){var g=buildSegs(r.s.blocks)[r.i];if(!g)return 'el final';var b=r.s.blocks[g.b];return (g.type==='work'?'el asalto '+g.i+' de '+g.n+' de ':g.type==='rest'?'un descanso de ':'')+(b?blockName(b):'');}
 function resumeRun(){var r=Store.lsGet('run');if(!r)return;startSession(r.s);P.i=Math.min(r.i,P.segs.length-1);P.startedAt=r.startedAt;P.doneRounds=r.doneRounds||0;
-  enterSeg();P.segStart=Date.now()-r.el*1000;P.paused=true;P.pausedAt=Date.now();try{speechSynthesis.cancel();}catch(e){}renderPlayer();toast('Pulsa «Seguir» cuando estés listo');}
+  enterSeg();P.segStart=Date.now()-r.el*1000;P.paused=true;P.pausedAt=Date.now();try{speechSynthesis.cancel();}catch(e){}vozStop();renderPlayer();toast('Pulsa «Seguir» cuando estés listo');}
 function startSession(s){
   unlockAudio();takeWake();guardBack();
   P={s:s,blocks:s.blocks,segs:buildSegs(s.blocks),i:0,t0:Date.now(),segStart:Date.now(),paused:false,pausedAt:0,startedAt:Date.now(),nextCue:0,cue:null,burstOn:false,lastBurst:-1,warned:false,lastSec:-1,doneRounds:0,stance:'ortodoxa',tempo:0,tempoNext:0,swNext:0,timer:null,itemIx:0,eb:null,cornerNext:1e9,tipDone:false,tipLast:''};
@@ -1416,7 +1460,7 @@ function renderPlayer(){
 }
 function playerAction(a){
   if(!P)return;
-  if(a==='pause'){if(P.paused){P.segStart+=Date.now()-P.pausedAt;P.paused=false;}else{P.paused=true;P.pausedAt=Date.now();if(NATIVE&&nplug('Esquina'))nsafe(nplug('Esquina').stop());try{speechSynthesis.cancel();}catch(e){}}saveRun();renderPlayer();}
+  if(a==='pause'){if(P.paused){P.segStart+=Date.now()-P.pausedAt;P.paused=false;}else{P.paused=true;P.pausedAt=Date.now();if(NATIVE&&nplug('Esquina'))nsafe(nplug('Esquina').stop());try{speechSynthesis.cancel();}catch(e){}vozStop();}saveRun();renderPlayer();}
   else if(a==='skip'||a==='done')nextSeg();
   else if(a==='end'){var m=$('player');if(m.querySelector('[data-pl="end-yes"]')){return;}
     m.querySelector('.pl-btns').innerHTML='<p class="wide" style="text-align:center">¿Terminar ya? Se guarda lo que has hecho.</p><button class="btn primary" data-pl="end-yes">Sí, terminar</button><button class="btn" data-pl="end-no">Seguir</button>';}
@@ -1424,7 +1468,7 @@ function playerAction(a){
   else if(a==='end-no')renderPlayer();
 }
 function finishSession(early){
-  if(!P)return;clearInterval(P.timer);dropWake();clearRun();if(NATIVE&&nplug('Esquina'))nsafe(nplug('Esquina').stop());try{speechSynthesis.cancel();}catch(e){}
+  if(!P)return;clearInterval(P.timer);dropWake();clearRun();if(NATIVE&&nplug('Esquina'))nsafe(nplug('Esquina').stop());try{speechSynthesis.cancel();}catch(e){}vozStop();
   if(!early){bell(3);setTimeout(function(){say('¡Sesión terminada! Buen trabajo.');},1400);}
   var mins=Math.max(1,Math.round((Date.now()-P.startedAt)/60000));
   P.result={rounds:P.doneRounds,mins:mins,early:early,hr:hrSummary()};
@@ -1602,7 +1646,7 @@ function boot(){
     route();checkRun();if(NATIVE&&cfg().hrOn)hrStart();
   }).catch(function(e){$('main').innerHTML='<div class="card"><h3>No se pudo iniciar</h3><p class="muted">'+esc(e&&e.message||e)+'</p></div>';});
 }
-window.__CP={S:S,buildSegs:buildSegs,nextCombo:nextCombo,genCombo:genCombo,estMin:estMin,counterCombo:counterCombo,rivalDrill:rivalDrill,normCombo:normCombo};
+window.__CP={vozHarvest:vozHarvest,vozPlan:vozPlan,VOZ:VOZ,vozKey:vozKey,S:S,buildSegs:buildSegs,nextCombo:nextCombo,genCombo:genCombo,estMin:estMin,counterCombo:counterCombo,rivalDrill:rivalDrill,normCombo:normCombo};
 boot();
 })();
 </script>

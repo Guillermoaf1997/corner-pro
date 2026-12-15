@@ -1,0 +1,909 @@
+{
+ "nota": "Frases que dice Corner Pro. Las genera la app (vozHarvest) y el proceso «Voz» de GitHub las convierte en audio.",
+ "frases": [
+  {
+   "key": "uno",
+   "text": "uno"
+  },
+  {
+   "key": "dos",
+   "text": "dos"
+  },
+  {
+   "key": "tres",
+   "text": "tres"
+  },
+  {
+   "key": "cuatro",
+   "text": "cuatro"
+  },
+  {
+   "key": "cinco",
+   "text": "cinco"
+  },
+  {
+   "key": "seis",
+   "text": "seis"
+  },
+  {
+   "key": "siete",
+   "text": "siete"
+  },
+  {
+   "key": "ocho",
+   "text": "ocho"
+  },
+  {
+   "key": "nueve",
+   "text": "nueve"
+  },
+  {
+   "key": "diez",
+   "text": "diez"
+  },
+  {
+   "key": "once",
+   "text": "once"
+  },
+  {
+   "key": "doce",
+   "text": "doce"
+  },
+  {
+   "key": "al cuerpo",
+   "text": "al cuerpo"
+  },
+  {
+   "key": "esquiva derecha",
+   "text": "esquiva derecha"
+  },
+  {
+   "key": "esquiva izquierda",
+   "text": "esquiva izquierda"
+  },
+  {
+   "key": "péndulo derecha",
+   "text": "péndulo derecha"
+  },
+  {
+   "key": "péndulo izquierda",
+   "text": "péndulo izquierda"
+  },
+  {
+   "key": "bloquea",
+   "text": "bloquea"
+  },
+  {
+   "key": "paso atrás",
+   "text": "paso atrás"
+  },
+  {
+   "key": "pivota",
+   "text": "pivota"
+  },
+  {
+   "key": "sal en ángulo",
+   "text": "sal en ángulo"
+  },
+  {
+   "key": "esquiva",
+   "text": "esquiva"
+  },
+  {
+   "key": "péndulo",
+   "text": "péndulo"
+  },
+  {
+   "key": "te tira",
+   "text": "Te tira"
+  },
+  {
+   "key": "tema",
+   "text": "Tema"
+  },
+  {
+   "key": "descanso . siguiente",
+   "text": "Descanso. Siguiente"
+  },
+  {
+   "key": "prepárate",
+   "text": "Prepárate"
+  },
+  {
+   "key": "sesión terminada buen trabajo",
+   "text": "¡Sesión terminada! Buen trabajo."
+  },
+  {
+   "key": "cambia de guardia",
+   "text": "Cambia de guardia"
+  },
+  {
+   "key": "sube",
+   "text": "¡Sube!"
+  },
+  {
+   "key": "controla",
+   "text": "Controla"
+  },
+  {
+   "key": "a tope",
+   "text": "¡A tope!"
+  },
+  {
+   "key": "termina fuerte",
+   "text": "¡Termina fuerte!"
+  },
+  {
+   "key": "tuyo",
+   "text": "¡Tuyo!"
+  },
+  {
+   "key": "paso adelante",
+   "text": "Paso adelante"
+  },
+  {
+   "key": "a la izquierda",
+   "text": "A la izquierda"
+  },
+  {
+   "key": "a la derecha",
+   "text": "A la derecha"
+  },
+  {
+   "key": "entra con uno-dos",
+   "text": "Entra con uno-dos"
+  },
+  {
+   "key": "asalto uno",
+   "text": "Asalto uno"
+  },
+  {
+   "key": "asalto dos",
+   "text": "Asalto dos"
+  },
+  {
+   "key": "asalto tres",
+   "text": "Asalto tres"
+  },
+  {
+   "key": "asalto cuatro",
+   "text": "Asalto cuatro"
+  },
+  {
+   "key": "asalto cinco",
+   "text": "Asalto cinco"
+  },
+  {
+   "key": "asalto seis",
+   "text": "Asalto seis"
+  },
+  {
+   "key": "asalto siete",
+   "text": "Asalto siete"
+  },
+  {
+   "key": "asalto ocho",
+   "text": "Asalto ocho"
+  },
+  {
+   "key": "asalto nueve",
+   "text": "Asalto nueve"
+  },
+  {
+   "key": "asalto diez",
+   "text": "Asalto diez"
+  },
+  {
+   "key": "asalto once",
+   "text": "Asalto once"
+  },
+  {
+   "key": "asalto doce",
+   "text": "Asalto doce"
+  },
+  {
+   "key": "comba",
+   "text": "Comba"
+  },
+  {
+   "key": "sombra",
+   "text": "Sombra"
+  },
+  {
+   "key": "saco",
+   "text": "Saco"
+  },
+  {
+   "key": "pera",
+   "text": "Pera"
+  },
+  {
+   "key": "hombros",
+   "text": "Hombros"
+  },
+  {
+   "key": "ejercicios",
+   "text": "Ejercicios"
+  },
+  {
+   "key": "test",
+   "text": "Test"
+  },
+  {
+   "key": "intervalos",
+   "text": "Intervalos"
+  },
+  {
+   "key": "sprints",
+   "text": "Sprints"
+  },
+  {
+   "key": "otro",
+   "text": "Otro"
+  },
+  {
+   "key": "sombra con mancuernas",
+   "text": "Sombra con mancuernas"
+  },
+  {
+   "key": "contraataque : defiende y responde",
+   "text": "Contraataque: defiende y responde"
+  },
+  {
+   "key": "defiende sus combos y contesta",
+   "text": "Defiende sus combos y contesta"
+  },
+  {
+   "key": "defensa",
+   "text": "Defensa"
+  },
+  {
+   "key": "pies",
+   "text": "Pies"
+  },
+  {
+   "key": "potencia : pocos golpes , todos fuertes , y fuera",
+   "text": "Potencia: pocos golpes, todos fuertes, y fuera"
+  },
+  {
+   "key": "cabeza y cuerpo",
+   "text": "Cabeza y cuerpo"
+  },
+  {
+   "key": "pega , defiende y vuelve",
+   "text": "Pega, defiende y vuelve"
+  },
+  {
+   "key": "ritmo con ráfagas",
+   "text": "Ritmo con ráfagas"
+  },
+  {
+   "key": "precisión y ritmo",
+   "text": "Precisión y ritmo"
+  },
+  {
+   "key": "velocidad con la guardia arriba",
+   "text": "Velocidad con la guardia arriba"
+  },
+  {
+   "key": "combina y sal en ángulo",
+   "text": "Combina y sal en ángulo"
+  },
+  {
+   "key": "calentamiento : comba freestyle",
+   "text": "Calentamiento: comba freestyle"
+  },
+  {
+   "key": "manos rápidas , guardia arriba",
+   "text": "Manos rápidas, guardia arriba"
+  },
+  {
+   "key": "saco : técnica , potencia y fondo",
+   "text": "Saco: técnica, potencia y fondo"
+  },
+  {
+   "key": "jab : dobla , entra y sal",
+   "text": "Jab: dobla, entra y sal"
+  },
+  {
+   "key": "potencia al cuerpo y arriba",
+   "text": "Potencia al cuerpo y arriba"
+  },
+  {
+   "key": "combos largos con salida",
+   "text": "Combos largos con salida"
+  },
+  {
+   "key": "ráfaga",
+   "text": "¡Ráfaga!"
+  },
+  {
+   "key": "volumen sin parar",
+   "text": "Volumen sin parar"
+  },
+  {
+   "key": "ráfagas : tres de diez segundos",
+   "text": "Ráfagas: tres de diez segundos"
+  },
+  {
+   "key": "tercer asalto : técnica con las piernas cansadas",
+   "text": "Tercer asalto: técnica con las piernas cansadas"
+  },
+  {
+   "key": "precisión y esquiva al rebote",
+   "text": "Precisión y esquiva al rebote"
+  },
+  {
+   "key": "resistencia de hombros",
+   "text": "Resistencia de hombros"
+  },
+  {
+   "key": "golpes rectos con mancuernas",
+   "text": "Golpes rectos con mancuernas"
+  },
+  {
+   "key": "elevaciones frontales",
+   "text": "Elevaciones frontales"
+  },
+  {
+   "key": "guardia alta inmóvil",
+   "text": "Guardia alta inmóvil"
+  },
+  {
+   "key": "rectos al techo con mancuernas",
+   "text": "Rectos al techo con mancuernas"
+  },
+  {
+   "key": "comba suave",
+   "text": "Comba suave"
+  },
+  {
+   "key": "sombra suelta",
+   "text": "Sombra suelta"
+  },
+  {
+   "key": "técnica suelta , sin apretar",
+   "text": "Técnica suelta, sin apretar"
+  },
+  {
+   "key": "saco técnico",
+   "text": "Saco técnico"
+  },
+  {
+   "key": "golpes limpios al 60 %",
+   "text": "Golpes limpios al 60 %"
+  },
+  {
+   "key": "calentamiento : comba",
+   "text": "Calentamiento: comba"
+  },
+  {
+   "key": "sombra para entrar en calor",
+   "text": "Sombra para entrar en calor"
+  },
+  {
+   "key": "sprints de golpes tres / diez",
+   "text": "Sprints de golpes 3\"/10\""
+  },
+  {
+   "key": "rectos a máxima velocidad durante tres segundos",
+   "text": "Rectos a máxima velocidad durante 3 segundos."
+  },
+  {
+   "key": "comba en intervalos",
+   "text": "Comba en intervalos"
+  },
+  {
+   "key": "rápido",
+   "text": "¡Rápido!"
+  },
+  {
+   "key": "sombra : defensa",
+   "text": "Sombra: defensa"
+  },
+  {
+   "key": "comba continua veinte '",
+   "text": "Comba continua 20'"
+  },
+  {
+   "key": "opcional : cambia la comba por cuestas , ocho subidas de 30 a tope bajando andando",
+   "text": "Opcional: cambia la comba por cuestas, 8 subidas de 30\" a tope bajando andando."
+  },
+  {
+   "key": "saco de potencia",
+   "text": "Saco de potencia"
+  },
+  {
+   "key": "sombra : contraataque",
+   "text": "Sombra: contraataque"
+  },
+  {
+   "key": "opcional : diez cuestas de 30 a tope",
+   "text": "Opcional: 10 cuestas de 30\" a tope."
+  },
+  {
+   "key": "simulacro tres × tres ' a ritmo de combate",
+   "text": "Simulacro 3×3' a ritmo de combate"
+  },
+  {
+   "key": "sombra : rival imaginario",
+   "text": "Sombra: rival imaginario"
+  },
+  {
+   "key": "simulacro tres × tres '",
+   "text": "Simulacro 3×3'"
+  },
+  {
+   "key": "sombra fluida",
+   "text": "Sombra fluida"
+  },
+  {
+   "key": "sombra suave",
+   "text": "Sombra suave"
+  },
+  {
+   "key": "comba diez '",
+   "text": "Comba 10'"
+  },
+  {
+   "key": "sombra suave y movilidad",
+   "text": "Sombra suave y movilidad"
+  },
+  {
+   "key": "saco de fondo",
+   "text": "Saco de fondo"
+  },
+  {
+   "key": "cada golpe al 100 % : gira cadera y pie",
+   "text": "Cada golpe al 100 %: gira cadera y pie."
+  },
+  {
+   "key": "potencia",
+   "text": "¡Potencia!"
+  },
+  {
+   "key": "diez burpees",
+   "text": "10 burpees"
+  },
+  {
+   "key": "serie uno de tres",
+   "text": "serie uno de tres"
+  },
+  {
+   "key": "serie dos de tres",
+   "text": "serie dos de tres"
+  },
+  {
+   "key": "serie tres de tres",
+   "text": "serie tres de tres"
+  },
+  {
+   "key": "saco : ataca y responde",
+   "text": "Saco: ataca y responde"
+  },
+  {
+   "key": "sombra : desplazamientos",
+   "text": "Sombra: desplazamientos"
+  },
+  {
+   "key": "todo en guardia zurda",
+   "text": "Todo en guardia zurda."
+  },
+  {
+   "key": "guardia alta todo el asalto",
+   "text": "Guardia alta todo el asalto."
+  },
+  {
+   "key": "suelta las mancuernas máxima velocidad",
+   "text": "¡Suelta las mancuernas! Máxima velocidad"
+  },
+  {
+   "key": "los últimos 60 s suelta las mancuernas y a máxima velocidad",
+   "text": "Los últimos 60 s suelta las mancuernas y a máxima velocidad."
+  },
+  {
+   "key": "comba : boxer step y cruces",
+   "text": "Comba: boxer step y cruces"
+  },
+  {
+   "key": "comba : dobles y cruces",
+   "text": "Comba: dobles y cruces"
+  },
+  {
+   "key": "dobles",
+   "text": "¡Dobles!"
+  },
+  {
+   "key": "prueba : diez ' seguidos",
+   "text": "Prueba: 10' seguidos"
+  },
+  {
+   "key": "ronda uno · comba",
+   "text": "Ronda 1 · Comba"
+  },
+  {
+   "key": "ronda uno · saco",
+   "text": "Ronda 1 · Saco"
+  },
+  {
+   "key": "veinte sentadillas",
+   "text": "20 sentadillas"
+  },
+  {
+   "key": "ronda dos · comba",
+   "text": "Ronda 2 · Comba"
+  },
+  {
+   "key": "ronda dos · saco",
+   "text": "Ronda 2 · Saco"
+  },
+  {
+   "key": "ronda tres · comba",
+   "text": "Ronda 3 · Comba"
+  },
+  {
+   "key": "ronda tres · saco",
+   "text": "Ronda 3 · Saco"
+  },
+  {
+   "key": "ronda cuatro · comba",
+   "text": "Ronda 4 · Comba"
+  },
+  {
+   "key": "ronda cuatro · saco",
+   "text": "Ronda 4 · Saco"
+  },
+  {
+   "key": "ronda cinco · comba",
+   "text": "Ronda 5 · Comba"
+  },
+  {
+   "key": "ronda cinco · saco",
+   "text": "Ronda 5 · Saco"
+  },
+  {
+   "key": "comba tres '",
+   "text": "Comba 3'"
+  },
+  {
+   "key": "prueba : tres × cinco ' sin tropezar",
+   "text": "Prueba: 3×5' sin tropezar"
+  },
+  {
+   "key": "comba de calentamiento",
+   "text": "Comba de calentamiento"
+  },
+  {
+   "key": "50 dobles saltos seguidos",
+   "text": "50 dobles saltos seguidos"
+  },
+  {
+   "key": "prueba : seis × tres ' con combos de cinco",
+   "text": "Prueba: 6×3' con combos de 5"
+  },
+  {
+   "key": "50 golpes al saco",
+   "text": "50 golpes al saco"
+  },
+  {
+   "key": "serie uno de veinte",
+   "text": "serie uno de veinte"
+  },
+  {
+   "key": "serie dos de veinte",
+   "text": "serie dos de veinte"
+  },
+  {
+   "key": "serie tres de veinte",
+   "text": "serie tres de veinte"
+  },
+  {
+   "key": "serie cuatro de veinte",
+   "text": "serie cuatro de veinte"
+  },
+  {
+   "key": "serie cinco de veinte",
+   "text": "serie cinco de veinte"
+  },
+  {
+   "key": "serie seis de veinte",
+   "text": "serie seis de veinte"
+  },
+  {
+   "key": "serie siete de veinte",
+   "text": "serie siete de veinte"
+  },
+  {
+   "key": "serie ocho de veinte",
+   "text": "serie ocho de veinte"
+  },
+  {
+   "key": "serie nueve de veinte",
+   "text": "serie nueve de veinte"
+  },
+  {
+   "key": "serie diez de veinte",
+   "text": "serie diez de veinte"
+  },
+  {
+   "key": "serie once de veinte",
+   "text": "serie once de veinte"
+  },
+  {
+   "key": "serie doce de veinte",
+   "text": "serie doce de veinte"
+  },
+  {
+   "key": "serie trece de veinte",
+   "text": "serie trece de veinte"
+  },
+  {
+   "key": "serie catorce de veinte",
+   "text": "serie catorce de veinte"
+  },
+  {
+   "key": "serie quince de veinte",
+   "text": "serie quince de veinte"
+  },
+  {
+   "key": "serie dieciséis de veinte",
+   "text": "serie dieciséis de veinte"
+  },
+  {
+   "key": "serie diecisiete de veinte",
+   "text": "serie diecisiete de veinte"
+  },
+  {
+   "key": "serie dieciocho de veinte",
+   "text": "serie dieciocho de veinte"
+  },
+  {
+   "key": "serie diecinueve de veinte",
+   "text": "serie diecinueve de veinte"
+  },
+  {
+   "key": "serie veinte de veinte",
+   "text": "serie veinte de veinte"
+  },
+  {
+   "key": "50 jabs con técnica",
+   "text": "50 jabs con técnica"
+  },
+  {
+   "key": "serie uno de diez",
+   "text": "serie uno de diez"
+  },
+  {
+   "key": "serie dos de diez",
+   "text": "serie dos de diez"
+  },
+  {
+   "key": "serie tres de diez",
+   "text": "serie tres de diez"
+  },
+  {
+   "key": "serie cuatro de diez",
+   "text": "serie cuatro de diez"
+  },
+  {
+   "key": "serie cinco de diez",
+   "text": "serie cinco de diez"
+  },
+  {
+   "key": "serie seis de diez",
+   "text": "serie seis de diez"
+  },
+  {
+   "key": "serie siete de diez",
+   "text": "serie siete de diez"
+  },
+  {
+   "key": "serie ocho de diez",
+   "text": "serie ocho de diez"
+  },
+  {
+   "key": "serie nueve de diez",
+   "text": "serie nueve de diez"
+  },
+  {
+   "key": "serie diez de diez",
+   "text": "serie diez de diez"
+  },
+  {
+   "key": "prueba : dos ' sin perder el rebote",
+   "text": "Prueba: 2' sin perder el rebote"
+  },
+  {
+   "key": "prueba : tres × tres ' sin bajar la guardia",
+   "text": "Prueba: 3×3' sin bajar la guardia"
+  },
+  {
+   "key": "prueba : defensa a máxima velocidad",
+   "text": "Prueba: defensa a máxima velocidad"
+  },
+  {
+   "key": "prueba : tres × tres ' al cuerpo sin bajar el ritmo",
+   "text": "Prueba: 3×3' al cuerpo sin bajar el ritmo"
+  },
+  {
+   "key": "prueba : supera tu marca del día uno",
+   "text": "Prueba: supera tu marca del día 1"
+  },
+  {
+   "key": "prueba : doce asaltos de saco",
+   "text": "Prueba: 12 asaltos de saco"
+  },
+  {
+   "key": "prueba : tres × tres ' a ritmo de competición",
+   "text": "Prueba: 3×3' a ritmo de competición"
+  },
+  {
+   "key": "diez burpees con uno - dos al levantarte",
+   "text": "10 burpees con 1-2 al levantarte"
+  },
+  {
+   "key": "prueba : cinco ' seguidos con mancuernas",
+   "text": "Prueba: 5' seguidos con mancuernas"
+  },
+  {
+   "key": "prueba : tres × tres ' de saco en guardia zurda",
+   "text": "Prueba: 3×3' de saco en guardia zurda"
+  },
+  {
+   "key": "en guardia zurda",
+   "text": "En guardia zurda."
+  },
+  {
+   "key": "sombra contra este rival",
+   "text": "Sombra contra este rival"
+  },
+  {
+   "key": "pie por fuera y directo",
+   "text": "Pie por fuera y directo"
+  },
+  {
+   "key": "su zurda : esquiva y contra",
+   "text": "Su zurda: esquiva y contra"
+  },
+  {
+   "key": "pega y sal a tu izquierda",
+   "text": "Pega y sal a tu izquierda"
+  },
+  {
+   "key": "saco : plan de combate",
+   "text": "Saco: plan de combate"
+  },
+  {
+   "key": "directo por el centro",
+   "text": "Directo por el centro"
+  },
+  {
+   "key": "crochet cuando entra",
+   "text": "Crochet cuando entra"
+  },
+  {
+   "key": "pie por fuera , directo y fuera",
+   "text": "Pie por fuera, directo y fuera"
+  },
+  {
+   "key": "directo de derecha preciso",
+   "text": "Directo de derecha preciso"
+  },
+  {
+   "key": "jab de parada y lateral",
+   "text": "Jab de parada y lateral"
+  },
+  {
+   "key": "gancho cuando entra",
+   "text": "Gancho cuando entra"
+  },
+  {
+   "key": "defiende su ataque",
+   "text": "Defiende su ataque"
+  },
+  {
+   "key": "pivota y castiga",
+   "text": "Pivota y castiga"
+  },
+  {
+   "key": "ganchos por dentro",
+   "text": "Ganchos por dentro"
+  },
+  {
+   "key": "jab de parada",
+   "text": "Jab de parada"
+  },
+  {
+   "key": "defensa al rebote",
+   "text": "Defensa al rebote"
+  },
+  {
+   "key": "entra por debajo de su jab",
+   "text": "Entra por debajo de su jab"
+  },
+  {
+   "key": "corta el ring",
+   "text": "Corta el ring"
+  },
+  {
+   "key": "dentro y al cuerpo",
+   "text": "Dentro y al cuerpo"
+  },
+  {
+   "key": "entra esquivando",
+   "text": "Entra esquivando"
+  },
+  {
+   "key": "cuerpo dentro",
+   "text": "Cuerpo dentro"
+  },
+  {
+   "key": "jab al cuerpo y entra",
+   "text": "Jab al cuerpo y entra"
+  },
+  {
+   "key": "entra y sal",
+   "text": "Entra y sal"
+  },
+  {
+   "key": "finta antes de cada entrada",
+   "text": "Finta antes de cada entrada."
+  },
+  {
+   "key": "doble jab y finta",
+   "text": "Doble jab y finta"
+  },
+  {
+   "key": "cambios de ritmo",
+   "text": "Cambios de ritmo"
+  },
+  {
+   "key": "doble jab y entra",
+   "text": "Doble jab y entra"
+  },
+  {
+   "key": "pega , péndulo y vuelve",
+   "text": "Pega, péndulo y vuelve"
+  },
+  {
+   "key": "cambia el ritmo",
+   "text": "Cambia el ritmo"
+  },
+  {
+   "key": "combinaciones y salida",
+   "text": "Combinaciones y salida"
+  },
+  {
+   "key": "jab y fuera",
+   "text": "Jab y fuera"
+  },
+  {
+   "key": "péndulo bajo sus crochets",
+   "text": "Péndulo bajo sus crochets"
+  },
+  {
+   "key": "aprieta",
+   "text": "¡Aprieta!"
+  },
+  {
+   "key": "aprieta al final",
+   "text": "Aprieta al final"
+  },
+  {
+   "key": "jab , jab y fuera",
+   "text": "Jab, jab y fuera"
+  },
+  {
+   "key": "péndulo y contesta",
+   "text": "Péndulo y contesta"
+  },
+  {
+   "key": "tercer asalto : aprieta",
+   "text": "Tercer asalto: aprieta"
+  },
+  {
+   "key": "esquiva el rebote y contesta",
+   "text": "Esquiva el rebote y contesta"
+  }
+ ]
+}

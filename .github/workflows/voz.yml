@@ -1,0 +1,62 @@
+# Corner Pro · genera la voz de la esquina con ElevenLabs y saca una APK nueva con ella.
+# Se lanza solo cuando cambia voz/guion.json, o a mano: Actions → Voz → Run workflow.
+# Necesita el secreto ELEVENLABS_API_KEY (Settings → Secrets and variables → Actions).
+name: Voz
+
+on:
+  workflow_dispatch:
+    inputs:
+      voz:
+        description: Nombre de la voz en ElevenLabs
+        default: Gabo
+        required: false
+      rehacer:
+        description: Volver a generar todos los audios (si / no)
+        default: "no"
+        required: false
+  push:
+    branches: [main]
+    paths: [voz/guion.json, voz/generar.py]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency: voz
+
+jobs:
+  voz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Generar los audios con ElevenLabs
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          VOZ_NOMBRE: ${{ inputs.voz || 'Gabo' }}
+          REHACER: ${{ inputs.rehacer || 'no' }}
+        run: python3 voz/generar.py
+
+      - name: Guardar los audios en el repositorio
+        id: guardar
+        run: |
+          git config user.name "Guillermo"
+          git config user.email "Guillermoaf1997@users.noreply.github.com"
+          git add voz
+          if git diff --cached --quiet; then
+            echo "Sin cambios en los audios"; echo "cambios=no" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Voz: audios generados con ElevenLabs"
+            git pull --rebase origin main
+            git push origin HEAD:main
+            echo "cambios=si" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Compilar la APK con la voz nueva
+        if: steps.guardar.outputs.cambios == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run android.yml --ref main

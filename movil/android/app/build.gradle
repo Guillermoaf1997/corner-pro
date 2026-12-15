@@ -2,6 +2,10 @@ apply plugin: 'com.android.application'
 
 android {
     namespace = "com.guillermo.cornerpro"
+    // Los audios de la voz se leen directamente del APK: sin comprimir
+    androidResources {
+        noCompress "mp3"
+    }
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.guillermo.cornerpro"

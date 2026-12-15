@@ -8,6 +8,9 @@ for f in ['index.html', 'firebase-bundle.js', 'firebase-config.js']:
     shutil.copy('../' + f, W + '/' + f)
 for d in ['fonts', 'icons']:
     shutil.copytree('../' + d, W + '/' + d)
+# Audios de la voz grabada (si ya se han generado)
+if os.path.isdir('../voz'):
+    shutil.copytree('../voz', W + '/voz', ignore=shutil.ignore_patterns('guion.json', '*.py'))
 shutil.copy('node_modules/@capacitor/core/dist/capacitor.js', W + '/capacitor.js')
 s = open(W + '/index.html', encoding='utf-8').read()
 s = re.sub(r"<script>\nif\('serviceWorker' in navigator[\s\S]*?</script>\n", '', s, count=1)
