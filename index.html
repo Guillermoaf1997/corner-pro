@@ -793,7 +793,7 @@ function vozLoad(){try{fetch(VOZ.dir+'manifest.json',{cache:'no-cache'}).then(fu
 /* Lista de trozos de audio para una frase, o null si no se puede decir entera con la voz grabada */
 function vozPlan(text){if(!VOZ.map)return null;var t=vozToks(text),out=[],i=0;
   while(i<t.length){if(VPUN[t[i]]){var big=t[i]!==',';if(out.length){var l=out[out.length-1];if(l.charAt(0)!=='_')out.push(big?'_p2':'_p1');else if(big)out[out.length-1]='_p2';}i++;continue;}
-    var hit=false;for(var L=Math.min(VOZ.maxL,t.length-i);L>0;L--){var k=t.slice(i,i+L);if(VPUN[k[k.length-1]])continue;var f=VOZ.map[k.join(' ')];if(f){out.push(f);i+=L;hit=true;break;}}
+    var hit=false;for(var L=Math.min(VOZ.maxL,t.length-i);L>0;L--){var k=t.slice(i,i+L);if(VPUN[k[k.length-1]])continue;var f=VOZ.map[k.join(' ')];if(f){if(out.length&&out[out.length-1].charAt(0)!=='_')out.push('_p1','_p1');out.push(f);i+=L;hit=true;break;}}
     if(!hit){VOZ.miss[text]=(VOZ.miss[text]||0)+1;return null;}}
   while(out.length&&out[out.length-1].charAt(0)==='_')out.pop();return out.length?out:null;}
 function vozOn(){return cfg().vozPack!=='movil'&&!!VOZ.map;}
