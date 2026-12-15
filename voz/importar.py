@@ -3,19 +3,24 @@ Descarga cada lote, lo corta por los silencios largos y guarda cada frase en voz
 import json, os, re, sys, hashlib, subprocess, tempfile, urllib.request
 BASE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(BASE, 'gabo'); os.makedirs(OUT, exist_ok=True)
 
-def tramos(path, total):
-    """Trozos con voz: entre silencios largos (se prueban varios ajustes hasta que cuadra el número de frases)."""
-    for umbral in ('-40dB', '-45dB', '-35dB', '-50dB'):
-        for dur in ('0.9', '1.1', '0.7'):
-            r = subprocess.run(['ffmpeg', '-hide_banner', '-i', path, '-af', f'silencedetect=noise={umbral}:d={dur}', '-f', 'null', '-'], capture_output=True, text=True).stderr
-            ss = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', r)]
-            se = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', r)]
-            cortes, t = [], 0.0
-            for i, a in enumerate(ss):
-                if a - t > 0.08: cortes.append((t, a))
-                t = se[i] if i < len(se) else total
-            if total - t > 0.08: cortes.append((t, total))
-            yield umbral, dur, cortes
+def tramos(path, total, n):
+    """Corta por los n-1 silencios más largos (las pausas de 1,5 s entre frases), que siempre son más largos que las pausas dentro de una frase."""
+    r = subprocess.run(['ffmpeg', '-hide_banner', '-i', path, '-af', 'silencedetect=noise=-40dB:d=0.35', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    ss = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', r)]
+    se = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', r)]
+    sil = [(a, se[i] if i < len(se) else total) for i, a in enumerate(ss)]
+    voz0 = sil[0][1] if sil and sil[0][0] < 0.05 else 0.0
+    vozF = sil[-1][0] if sil and sil[-1][1] >= total - 0.05 else total
+    inter = [x for x in sil if x[0] > voz0 + 0.01 and x[1] < vozF - 0.01]
+    if len(inter) < n - 1: return None, inter
+    inter.sort(key=lambda x: x[0] - x[1])
+    cortes_sil = sorted(inter[:n - 1]); resto = inter[n - 1:]
+    print(f'   separaciones: mín {min(b-a for a,b in cortes_sil):.2f}s · pausa interna más larga {max([b-a for a,b in resto] or [0]):.2f}s')
+    cortes, t = [], voz0
+    for a, b in cortes_sil:
+        cortes.append((t, a)); t = b
+    cortes.append((t, vozF))
+    return cortes, inter
 
 def duracion(path):
     return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path], capture_output=True, text=True).stdout.strip())
@@ -31,12 +36,11 @@ def main():
             urllib.request.urlretrieve(L['url'], tmp)
         except Exception as e:
             print(f'Lote {L["n"]}: no se pudo descargar ({e})'); malos += 1; continue
-        total = duracion(tmp); n = len(L['keys']); elegido = None
-        for umbral, dur, cortes in tramos(tmp, total):
-            print(f'Lote {L["n"]}: {umbral} {dur}s → {len(cortes)} trozos (esperados {n})')
-            if len(cortes) == n: elegido = cortes; break
+        total = duracion(tmp); n = len(L['keys'])
+        elegido, _ = tramos(tmp, total, n)
         if not elegido:
             print(f'Lote {L["n"]}: no cuadra; esas frases las dirá la voz del móvil'); malos += 1; continue
+        print(f'Lote {L["n"]}: {n} frases')
         for key, (a, b) in zip(L['keys'], elegido):
             cid = hashlib.sha1(key.encode('utf-8')).hexdigest()[:10]
             a = max(0, a - 0.03); b = min(total, b + 0.06)
