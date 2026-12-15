@@ -1,0 +1,31 @@
+# Corner Pro · importa los audios de Gabo generados por lotes en ElevenLabs y saca una APK nueva con ellos.
+name: Voz (lotes)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [voz/lotes.json]
+permissions:
+  contents: write
+  actions: write
+concurrency: voz
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: python3 voz/importar.py
+      - name: Guardar los audios
+        id: guardar
+        run: |
+          git config user.name "Guillermo"
+          git config user.email "Guillermoaf1997@users.noreply.github.com"
+          git add voz/gabo
+          if git diff --cached --quiet; then echo "cambios=no" >> "$GITHUB_OUTPUT"; else
+            git commit -m "Voz: audios de Gabo"; git pull --rebase origin main; git push origin HEAD:main; echo "cambios=si" >> "$GITHUB_OUTPUT"; fi
+      - name: Compilar la APK con la voz
+        if: steps.guardar.outputs.cambios == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run android.yml --ref main
