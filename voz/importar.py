@@ -27,6 +27,8 @@ def duracion(path):
 
 def main():
     lotes = json.load(open(os.path.join(BASE, 'lotes.json'), encoding='utf-8'))
+    if not lotes:
+        print('No hay lotes pendientes.'); return
     mpath = os.path.join(OUT, 'manifest.json')
     man = json.load(open(mpath, encoding='utf-8')) if os.path.exists(mpath) else {}
     clips = man.get('clips', {}); ok = malos = 0
@@ -51,7 +53,7 @@ def main():
                             '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '44100', '-ac', '1', '-b:a', '96k', os.path.join(OUT, cid + '.mp3')], check=True)
             clips[key] = cid; ok += 1
             print(f'  {b-a:5.2f}s  {key}')
-    for nombre, seg in (('_p1', 0.12), ('_p2', 0.35)):
+    for nombre, seg in (('_p1', 0.12), ('_p2', 0.35), ('_p3', 0.24)):
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', str(seg), '-b:a', '64k', os.path.join(OUT, nombre + '.mp3')], check=True)
     man.update({'voice': 'Gabo', 'voice_id': 'o0SveC0zgHFuCsEO3vHR', 'clips': clips})
     json.dump(man, open(mpath, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)

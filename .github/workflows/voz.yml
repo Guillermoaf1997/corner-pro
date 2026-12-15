@@ -1,5 +1,6 @@
 # Corner Pro · genera la voz de la esquina con ElevenLabs y saca una APK nueva con ella.
-# Se lanza solo cuando cambia voz/guion.json, o a mano: Actions → Voz → Run workflow.
+# Solo a mano: Actions → Voz → Run workflow. Con el plan gratis de ElevenLabs la API no deja usar voces de la biblioteca;
+# en ese caso los audios se generan por lotes desde Claude y se importan con «Voz (lotes)».
 # Necesita el secreto ELEVENLABS_API_KEY (Settings → Secrets and variables → Actions).
 name: Voz
 
@@ -14,9 +15,6 @@ on:
         description: Volver a generar todos los audios (si / no)
         default: "no"
         required: false
-  push:
-    branches: [main]
-    paths: [voz/guion.json, voz/generar.py]
 
 permissions:
   contents: write

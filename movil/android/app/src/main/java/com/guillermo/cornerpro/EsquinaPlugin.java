@@ -18,6 +18,7 @@ import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
 import android.content.Context;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.ParcelUuid;
 import com.getcapacitor.PermissionState;
@@ -99,7 +100,7 @@ public class EsquinaPlugin extends Plugin {
     private void finished() {
         if (pending.decrementAndGet() <= 0) {
             pending.set(0);
-            if (clipPlayers.isEmpty() && clipQueue.isEmpty()) releaseFocus();
+            voz.post(() -> { if (clipPlayers.isEmpty() && clipQueue.isEmpty() && pending.get() <= 0) releaseFocus(); });
         }
     }
 
@@ -129,8 +130,15 @@ public class EsquinaPlugin extends Plugin {
     }
 
     /* ---- Voz grabada: reproduce una frase hecha de trozos de audio (assets/public/voz/...), uno detrás de otro sin huecos ---- */
+    /* Todo lo de los audios va en su propio hilo: preparar los trozos no frena la pantalla ni el reloj */
     private final ArrayDeque<List<String>> clipQueue = new ArrayDeque<>();
     private final List<MediaPlayer> clipPlayers = new ArrayList<>();
+    private final Handler voz;
+    {
+        HandlerThread ht = new HandlerThread("corner-voz");
+        ht.start();
+        voz = new Handler(ht.getLooper());
+    }
 
     private void stopClips() {
         for (MediaPlayer m : clipPlayers) {
@@ -161,7 +169,7 @@ public class EsquinaPlugin extends Plugin {
         }
         if (ps.isEmpty()) { playNextClip(); return; }
         for (int i = 0; i < ps.size() - 1; i++) ps.get(i).setNextMediaPlayer(ps.get(i + 1));
-        ps.get(ps.size() - 1).setOnCompletionListener(m -> main.post(this::playNextClip));
+        ps.get(ps.size() - 1).setOnCompletionListener(m -> voz.post(this::playNextClip));
         clipPlayers.addAll(ps);
         takeFocus();
         ps.get(0).start();
@@ -175,7 +183,7 @@ public class EsquinaPlugin extends Plugin {
             if (arr != null) for (int i = 0; i < arr.length(); i++) files.add(arr.getString(i));
         } catch (Exception ignored) {}
         boolean flush = Boolean.TRUE.equals(call.getBoolean("flush", false));
-        main.post(() -> {
+        voz.post(() -> {
             if (flush) { clipQueue.clear(); stopClips(); if (tts != null) tts.stop(); pending.set(0); }
             if (!files.isEmpty()) clipQueue.add(files);
             if (clipPlayers.isEmpty()) playNextClip();
@@ -190,7 +198,7 @@ public class EsquinaPlugin extends Plugin {
         float rate = call.getFloat("rate", 1.05f);
         boolean flush = Boolean.TRUE.equals(call.getBoolean("flush", false));
         tts.setSpeechRate(rate);
-        if (flush) { tts.stop(); pending.set(0); main.post(() -> { clipQueue.clear(); stopClips(); }); }
+        if (flush) { tts.stop(); pending.set(0); voz.post(() -> { clipQueue.clear(); stopClips(); }); }
         takeFocus();
         pending.incrementAndGet();
         Bundle params = new Bundle();
@@ -203,7 +211,7 @@ public class EsquinaPlugin extends Plugin {
     public void stop(PluginCall call) {
         if (tts != null) tts.stop();
         pending.set(0);
-        main.post(() -> { clipQueue.clear(); stopClips(); releaseFocus(); });
+        voz.post(() -> { clipQueue.clear(); stopClips(); releaseFocus(); });
         call.resolve();
     }
 
@@ -300,8 +308,9 @@ public class EsquinaPlugin extends Plugin {
             @Override public void onScanFailed(int code) { hrStatus("error", null); }
         };
         ScanSettings st = new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build();
+        final ScanCallback mine = scanCb;
         scanner.startScan(null, st, scanCb);
-        main.postDelayed(() -> { if (scanCb != null) { stopScan(); hrStatus("fin_busqueda", null); } }, 20000);
+        main.postDelayed(() -> { if (scanCb != null && scanCb == mine) { stopScan(); hrStatus("fin_busqueda", null); } }, 20000);
     }
 
     @SuppressLint("MissingPermission")
@@ -405,6 +414,7 @@ public class EsquinaPlugin extends Plugin {
     @Override
     protected void handleOnDestroy() {
         if (tts != null) { tts.stop(); tts.shutdown(); }
+        voz.post(() -> { clipQueue.clear(); stopClips(); voz.getLooper().quitSafely(); });
         releaseFocus();
         hrWanted = false;
         stopScan();

@@ -904,6 +904,266 @@
   {
    "key": "esquiva el rebote y contesta",
    "text": "Esquiva el rebote y contesta"
+  },
+  {
+   "key": "sin bajar la guardia",
+   "text": "Sin bajar la guardia."
+  },
+  {
+   "key": "diez dobles saltos",
+   "text": "10 dobles saltos"
+  },
+  {
+   "key": "serie uno de cinco",
+   "text": "serie uno de cinco"
+  },
+  {
+   "key": "serie dos de cinco",
+   "text": "serie dos de cinco"
+  },
+  {
+   "key": "serie tres de cinco",
+   "text": "serie tres de cinco"
+  },
+  {
+   "key": "serie cuatro de cinco",
+   "text": "serie cuatro de cinco"
+  },
+  {
+   "key": "serie cinco de cinco",
+   "text": "serie cinco de cinco"
+  },
+  {
+   "key": "doce dobles saltos",
+   "text": "12 dobles saltos"
+  },
+  {
+   "key": "catorce dobles saltos",
+   "text": "14 dobles saltos"
+  },
+  {
+   "key": "serie uno de doce",
+   "text": "serie uno de doce"
+  },
+  {
+   "key": "serie dos de doce",
+   "text": "serie dos de doce"
+  },
+  {
+   "key": "serie tres de doce",
+   "text": "serie tres de doce"
+  },
+  {
+   "key": "serie cuatro de doce",
+   "text": "serie cuatro de doce"
+  },
+  {
+   "key": "serie cinco de doce",
+   "text": "serie cinco de doce"
+  },
+  {
+   "key": "serie seis de doce",
+   "text": "serie seis de doce"
+  },
+  {
+   "key": "serie siete de doce",
+   "text": "serie siete de doce"
+  },
+  {
+   "key": "serie ocho de doce",
+   "text": "serie ocho de doce"
+  },
+  {
+   "key": "serie nueve de doce",
+   "text": "serie nueve de doce"
+  },
+  {
+   "key": "serie diez de doce",
+   "text": "serie diez de doce"
+  },
+  {
+   "key": "serie once de doce",
+   "text": "serie once de doce"
+  },
+  {
+   "key": "serie doce de doce",
+   "text": "serie doce de doce"
+  },
+  {
+   "key": "serie uno de catorce",
+   "text": "serie uno de catorce"
+  },
+  {
+   "key": "serie dos de catorce",
+   "text": "serie dos de catorce"
+  },
+  {
+   "key": "serie tres de catorce",
+   "text": "serie tres de catorce"
+  },
+  {
+   "key": "serie cuatro de catorce",
+   "text": "serie cuatro de catorce"
+  },
+  {
+   "key": "serie cinco de catorce",
+   "text": "serie cinco de catorce"
+  },
+  {
+   "key": "serie seis de catorce",
+   "text": "serie seis de catorce"
+  },
+  {
+   "key": "serie siete de catorce",
+   "text": "serie siete de catorce"
+  },
+  {
+   "key": "serie ocho de catorce",
+   "text": "serie ocho de catorce"
+  },
+  {
+   "key": "serie nueve de catorce",
+   "text": "serie nueve de catorce"
+  },
+  {
+   "key": "serie diez de catorce",
+   "text": "serie diez de catorce"
+  },
+  {
+   "key": "serie once de catorce",
+   "text": "serie once de catorce"
+  },
+  {
+   "key": "serie doce de catorce",
+   "text": "serie doce de catorce"
+  },
+  {
+   "key": "serie trece de catorce",
+   "text": "serie trece de catorce"
+  },
+  {
+   "key": "serie catorce de catorce",
+   "text": "serie catorce de catorce"
+  },
+  {
+   "key": "50 jabs con técnica sombra o saco",
+   "text": "50 jabs con técnica (sombra o saco)"
+  },
+  {
+   "key": "serie uno de cuatro",
+   "text": "serie uno de cuatro"
+  },
+  {
+   "key": "serie dos de cuatro",
+   "text": "serie dos de cuatro"
+  },
+  {
+   "key": "serie tres de cuatro",
+   "text": "serie tres de cuatro"
+  },
+  {
+   "key": "serie cuatro de cuatro",
+   "text": "serie cuatro de cuatro"
+  },
+  {
+   "key": "serie uno de seis",
+   "text": "serie uno de seis"
+  },
+  {
+   "key": "serie dos de seis",
+   "text": "serie dos de seis"
+  },
+  {
+   "key": "serie tres de seis",
+   "text": "serie tres de seis"
+  },
+  {
+   "key": "serie cuatro de seis",
+   "text": "serie cuatro de seis"
+  },
+  {
+   "key": "serie cinco de seis",
+   "text": "serie cinco de seis"
+  },
+  {
+   "key": "serie seis de seis",
+   "text": "serie seis de seis"
+  },
+  {
+   "key": "desplazamientos dictados",
+   "text": "Desplazamientos dictados"
+  },
+  {
+   "key": "saco : solo al cuerpo",
+   "text": "Saco: solo al cuerpo"
+  },
+  {
+   "key": "test : golpes en 30",
+   "text": "Test: golpes en 30\""
+  },
+  {
+   "key": "cuenta tus golpes al saco en cada serie",
+   "text": "Cuenta tus golpes al saco en cada serie."
+  },
+  {
+   "key": "diez ' mínimo de lo que quieras",
+   "text": "10' mínimo de lo que quieras"
+  },
+  {
+   "key": "temporizador de comba",
+   "text": "Temporizador de comba"
+  },
+  {
+   "key": "temporizador de sombra",
+   "text": "Temporizador de sombra"
+  },
+  {
+   "key": "temporizador de saco",
+   "text": "Temporizador de saco"
+  },
+  {
+   "key": "temporizador de pera",
+   "text": "Temporizador de pera"
+  },
+  {
+   "key": "intervalos de saco",
+   "text": "Intervalos de saco"
+  },
+  {
+   "key": "intervalos de sombra",
+   "text": "Intervalos de sombra"
+  },
+  {
+   "key": "intervalos de comba",
+   "text": "Intervalos de comba"
+  },
+  {
+   "key": "intervalos de ejercicios",
+   "text": "Intervalos de ejercicios"
+  },
+  {
+   "key": "jab",
+   "text": "jab"
+  },
+  {
+   "key": "directo",
+   "text": "directo"
+  },
+  {
+   "key": "crochet",
+   "text": "crochet"
+  },
+  {
+   "key": "crochet derecho",
+   "text": "crochet derecho"
+  },
+  {
+   "key": "gancho",
+   "text": "gancho"
+  },
+  {
+   "key": "gancho derecho",
+   "text": "gancho derecho"
   }
  ]
 }

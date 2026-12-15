@@ -113,7 +113,8 @@ def main():
         print(f'[{i+1}/{len(frases)}] {texto}')
     silencio(os.path.join(OUT, '_p1.mp3'), 0.12)
     silencio(os.path.join(OUT, '_p2.mp3'), 0.35)
-    usados = set(clips.values()) | {'_p1', '_p2'}
+    silencio(os.path.join(OUT, '_p3.mp3'), 0.24)
+    usados = set(clips.values()) | {'_p1', '_p2', '_p3'}
     for fn in os.listdir(OUT):
         if fn.endswith('.mp3') and fn[:-4] not in usados: os.remove(os.path.join(OUT, fn))
     json.dump({'voice': vname, 'voice_id': vid, 'model': MODELO, 'clips': clips, 'dicho': dicho},
